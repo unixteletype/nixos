@@ -1,8 +1,32 @@
 { lib, ... }: {
   fileSystems."/persist".neededForBoot = true;
 
-  sops.age.keyFile =
-    lib.mkForce "/persist/var/lib/sops-nix/key.txt";
+  sops.age.keyFile = lib.mkForce
+    "/persist/var/lib/sops-nix/key.txt";
+
+  sops.age.sshKeyPaths = lib.mkForce [
+    "/persist/etc/ssh/ssh_host_ed25519_key"
+  ];
+
+  services.openssh.hostKeys = lib.mkForce [
+    {
+      type = "rsa";
+      bits = 4096;
+      path = "/persist/etc/ssh/ssh_host_rsa_key";
+    }
+    {
+      type = "ed25519";
+      path = "/persist/etc/ssh/ssh_host_ed25519_key";
+    }
+    {
+      type = "mldsa44-ed25519";
+      path =
+        "/persist/etc/ssh/ssh_host_mldsa44_ed25519_key";
+    }
+  ];
+
+  environment.etc."machine-id".source =
+    "/persist/etc/machine-id";
 
   environment.persistence."/persist" = {
     hideMounts = true;
@@ -16,18 +40,14 @@
       }
       "/var/lib/NetworkManager"
       {
-        directory = "/etc/NetworkManager/system-connections";
+        directory =
+          "/etc/NetworkManager/system-connections";
         mode = "0700";
       }
+      "/var/lib/systemd"
       "/var/log"
     ];
 
-    files = [
-      "/etc/machine-id"
-      "/etc/ssh/ssh_host_ed25519_key"
-      "/etc/ssh/ssh_host_ed25519_key.pub"
-      "/etc/ssh/ssh_host_rsa_key"
-      "/etc/ssh/ssh_host_rsa_key.pub"
-    ];
+    files = [];
   };
 }
