@@ -2,6 +2,7 @@
   imports = [
     ./hardware-configuration.nix
     ./modules/boot.nix
+    ./modules/plymouth.nix
     ./modules/swap.nix
     ./modules/core.nix
     ./modules/impermanence.nix
