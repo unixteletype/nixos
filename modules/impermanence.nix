@@ -1,0 +1,3 @@
+{ ... }: {
+  fileSystems."/persist".neededForBoot = true;
+}

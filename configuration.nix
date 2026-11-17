@@ -4,6 +4,7 @@
     ./modules/boot.nix
     ./modules/swap.nix
     ./modules/core.nix
+    ./modules/impermanence.nix
     ./modules/audio.nix
     ./modules/desktop.nix
     ./modules/networking.nix

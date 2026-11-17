@@ -15,6 +15,7 @@
         inputs.home-manager.nixosModules.home-manager
 
         inputs.sops-nix.nixosModules.sops
+        inputs.impermanence.nixosModules.impermanence
 
         {
           nix.registry.nixpkgs.flake =
