@@ -6,6 +6,7 @@
     ./modules/swap.nix
     ./modules/core.nix
     ./modules/impermanence.nix
+    ./modules/ephemeral-root.nix
     ./modules/accounts.nix
     ./modules/audio.nix
     ./modules/desktop.nix
