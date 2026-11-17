@@ -1,0 +1,45 @@
+{ inputs, ... }:
+
+{
+  flake.nixosConfigurations.nixos =
+    inputs.nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+
+      specialArgs = { inherit inputs; };
+
+      modules = [
+        ../configuration.nix
+
+        inputs.musnix.nixosModules.musnix
+
+        inputs.home-manager.nixosModules.home-manager
+
+        inputs.sops-nix.nixosModules.sops
+
+        {
+          nix.registry.nixpkgs.flake =
+            inputs.nixpkgs;
+
+          sops = {
+            age.keyFile =
+              "/var/lib/sops-nix/key.txt";
+
+            secrets.hotspot-env = {
+              sopsFile =
+                ../secrets/hotspot.env.enc;
+
+              format = "binary";
+              mode = "0400";
+            };
+          };
+
+          home-manager = {
+            useGlobalPkgs = true;
+            useUserPackages = true;
+
+            users.unix = ../home/unix.nix;
+          };
+        }
+      ];
+    };
+}

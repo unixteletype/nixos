@@ -24,59 +24,14 @@
     };
   };
 
-  outputs = inputs@{
-    nixpkgs,
-    flake-parts,
-    home-manager,
-    musnix,
-    sops-nix,
-    ...
-  }:
+  outputs = inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake
       { inherit inputs; }
       {
+        imports = [
+          ./parts/nixos.nix
+        ];
+
         systems = [ "x86_64-linux" ];
-
-        flake.nixosConfigurations.nixos =
-          nixpkgs.lib.nixosSystem {
-            system = "x86_64-linux";
-
-            specialArgs = { inherit inputs; };
-
-            modules = [
-              ./configuration.nix
-
-              musnix.nixosModules.musnix
-
-              home-manager.nixosModules.home-manager
-
-              sops-nix.nixosModules.sops
-
-              {
-                nix.registry.nixpkgs.flake =
-                  inputs.nixpkgs;
-
-                sops = {
-                  age.keyFile =
-                    "/var/lib/sops-nix/key.txt";
-
-                  secrets.hotspot-env = {
-                    sopsFile =
-                      ./secrets/hotspot.env.enc;
-
-                    format = "binary";
-                    mode = "0400";
-                  };
-                };
-
-                home-manager = {
-                  useGlobalPkgs = true;
-                  useUserPackages = true;
-
-                  users.unix = ./home/unix.nix;
-                };
-              }
-            ];
-          };
       };
 }
