@@ -34,6 +34,7 @@
     directories = [
       "/etc/nixos"
       "/var/lib/nixos"
+      "/var/lib/userborn"
       {
         directory = "/var/lib/sops-nix";
         mode = "0700";
