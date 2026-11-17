@@ -8,6 +8,7 @@
     ./modules/impermanence.nix
     ./modules/audio.nix
     ./modules/desktop.nix
+    ./modules/nvidia.nix
     ./modules/kwallet.nix
     ./modules/networking.nix
     ./modules/security.nix
