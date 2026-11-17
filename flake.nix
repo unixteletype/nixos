@@ -1,4 +1,3 @@
-
 {
   description = "Unix's declarative NixOS";
 
@@ -53,18 +52,10 @@
                   useGlobalPkgs = true;
                   useUserPackages = true;
 
-                  users.unix = { ... }: {
-                    home.username = "unix";
-                    home.homeDirectory = "/home/unix";
-
-                    home.stateVersion = "26.05";
-
-                    programs.home-manager.enable = true;
-                  };
+                  users.unix = ./home/unix.nix;
                 };
               }
             ];
           };
       };
 }
-

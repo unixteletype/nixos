@@ -111,9 +111,6 @@ displayManager.plasma-login-manager.enable = true;
    users.users.unix = {
      isNormalUser = true;
      extraGroups = [ "networkmanager" "wheel" "audio"]; # Enable ‘sudo’ for the user.
-     packages = with pkgs; [
-       tree
-     ];
    };
 
    programs.firefox.enable = true;
