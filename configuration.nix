@@ -7,6 +7,7 @@
     ./modules/impermanence.nix
     ./modules/audio.nix
     ./modules/desktop.nix
+    ./modules/kwallet.nix
     ./modules/networking.nix
     ./modules/security.nix
     ./modules/users.nix
