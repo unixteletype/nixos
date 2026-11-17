@@ -2,6 +2,7 @@
   imports = [
     ./hardware-configuration.nix
     ./modules/boot.nix
+    ./modules/swap.nix
     ./modules/core.nix
     ./modules/audio.nix
     ./modules/desktop.nix
