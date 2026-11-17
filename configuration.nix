@@ -6,6 +6,7 @@
     ./modules/swap.nix
     ./modules/core.nix
     ./modules/impermanence.nix
+    ./modules/accounts.nix
     ./modules/audio.nix
     ./modules/desktop.nix
     ./modules/nvidia.nix
