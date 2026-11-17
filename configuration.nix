@@ -38,7 +38,7 @@ nix.settings.experimental-features = [
   networking.networkmanager.enable = true;
 networking.networkmanager.ensureProfiles = {
   environmentFiles = [
-   "/etc/nixos-secrets/hotspot.env"
+   "/run/secrets/hotspot-env"
   ];
 
   profiles.MacHotspot = {
