@@ -1,0 +1,6 @@
+result
+result-*
+hotspot.env
+.env
+*.agekey
+secrets/
