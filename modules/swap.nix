@@ -1,6 +1,6 @@
 { ... }: {
   boot.kernelParams = [
-    "systemd.swap=0"
+    "systemd.gpt_auto=0"
   ];
 
   swapDevices = [
