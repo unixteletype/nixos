@@ -17,4 +17,5 @@
     ./modules/users.nix
     ./modules/packages.nix
   ];
+  local.ephemeralRoot.enable = true;
 }

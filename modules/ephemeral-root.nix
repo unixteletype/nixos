@@ -5,16 +5,24 @@ let
 in
 {
   options.local.ephemeralRoot.enable =
-    lib.mkEnableOption
-      "one-time guarded Btrfs root renewal";
+    lib.mkEnableOption "Btrfs ephemeral root";
 
   config = lib.mkIf cfg.enable {
+    # Original @root remains available to old
+    # boot generations for recovery.
+    fileSystems."/".options = lib.mkForce [
+      "x-initrd.mount"
+      "subvol=@root-ephemeral"
+      "noatime"
+      "compress=zstd:3"
+    ];
+
     boot.initrd.systemd.initrdBin = [
       pkgs.btrfs-progs
     ];
 
     boot.initrd.systemd.services.ephemeral-root = {
-      description = "Preserve old Btrfs root and create clean root";
+      description = "Prepare alternate clean Btrfs root";
 
       requiredBy = [ "sysroot.mount" ];
       before = [ "sysroot.mount" ];
@@ -33,39 +41,28 @@ in
         mount -t btrfs -o subvolid=5 \
           /dev/mapper/cryptroot "$top"
 
-        cleanup() {
-          if [ ! -e "$top/@root" ] &&
-             [ -d "$top/@root-before-ephemeral" ]; then
-            mv "$top/@root-before-ephemeral" \
-               "$top/@root" || true
-          fi
-          umount "$top" || true
-        }
-        trap cleanup EXIT
+        trap 'umount "$top"' EXIT
 
-        btrfs subvolume show "$top/@root"
-        btrfs subvolume show "$top/@root-blank"
+        btrfs subvolume show "$top/@root" >/dev/null
+        btrfs subvolume show "$top/@root-blank" >/dev/null
 
         test "$(btrfs property get \
           -ts "$top/@root-blank" ro)" = "ro=true"
 
-        # Only perform the first reset.
-        if [ -e "$top/@root-before-ephemeral" ]; then
-          echo "First reset already completed."
-          exit 0
+        if ! btrfs subvolume show \
+          "$top/@root-ephemeral" >/dev/null 2>&1
+        then
+          test ! -e "$top/@root-ephemeral"
+
+          btrfs subvolume snapshot \
+            "$top/@root-blank" \
+            "$top/@root-ephemeral"
         fi
 
-        test ! -e "$top/@root-next"
+        btrfs subvolume show \
+          "$top/@root-ephemeral" >/dev/null
 
-        btrfs subvolume snapshot \
-          "$top/@root-blank" "$top/@root-next"
-
-        mv "$top/@root" \
-           "$top/@root-before-ephemeral"
-
-        mv "$top/@root-next" "$top/@root"
-
-        echo "Clean Btrfs root prepared."
+        echo "Alternate clean root ready."
       '';
     };
   };
