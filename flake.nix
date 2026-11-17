@@ -17,6 +17,11 @@
       url = "github:musnix/musnix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = inputs@{
@@ -24,6 +29,7 @@
     flake-parts,
     home-manager,
     musnix,
+    sops-nix,
     ...
   }:
     flake-parts.lib.mkFlake
@@ -44,9 +50,24 @@
 
               home-manager.nixosModules.home-manager
 
+              sops-nix.nixosModules.sops
+
               {
                 nix.registry.nixpkgs.flake =
                   inputs.nixpkgs;
+
+                sops = {
+                  age.keyFile =
+                    "/var/lib/sops-nix/key.txt";
+
+                  secrets.hotspot-env = {
+                    sopsFile =
+                      ./secrets/hotspot.env.enc;
+
+                    format = "binary";
+                    mode = "0400";
+                  };
+                };
 
                 home-manager = {
                   useGlobalPkgs = true;
