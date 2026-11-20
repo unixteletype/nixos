@@ -1,5 +1,6 @@
 { ... }: {
   services.openssh.enable = true;
+  services.openssh.openFirewall = true;
 
   programs.gnupg.agent = {
     enable = true;
@@ -10,7 +11,7 @@
 
   networking.firewall = {
     enable = true;
-    allowedTCPPorts = [ 22 ];
+    allowedTCPPorts = [  ];
 
     interfaces.wlo1.allowedTCPPorts = [
       53

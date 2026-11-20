@@ -6,6 +6,8 @@
     curl
     btrfs-progs
     cryptsetup
+    ardour
+    alsa-utils
   ];
 
   programs.mtr.enable = true;
