@@ -20,3 +20,6 @@ deployment/
 security-audit/
 private/
 local/
+
+.DS_Store
+__pycache__/

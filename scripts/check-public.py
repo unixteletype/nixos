@@ -51,7 +51,7 @@ def main():
             failures.append(f'{path}: sensitive filename in history')
         for rule, line in scan(git('cat-file', '-p', oid)):
             failures.append(f'{path}:{line}: {rule} ({oid[:12]})')
-    if git('status', '--porcelain').strip():
+    if '--history-only' not in sys.argv and git('status', '--porcelain').strip():
         failures.append('Working tree is not clean; commit reviewed changes before checking publication.')
     for failure in failures:
         print(failure, file=sys.stderr)
