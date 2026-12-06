@@ -50,3 +50,5 @@ nix shell --inputs-from . nixpkgs#python3 --command python3 tests/test_auto_sync
 ```
 
 The publication guard is a focused check, not proof that every secret format is detected. Gitleaks adds broader credential detection. If a real credential is committed or pushed, rotate it; deleting the current file does not remove historical exposure.
+
+To request a sync check immediately, run `systemctl --user start nixos-config-sync.service`. A newly observed edit still waits for the debounce period.
