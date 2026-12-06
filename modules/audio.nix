@@ -12,6 +12,16 @@
   };
 environment.systemPackages = with pkgs; [
   ardour
+  guitarix
+  gxplugins-lv2
+  neural-amp-modeler-lv2
+  chow-centaur
+  lsp-plugins
+  x42-plugins
+  dragonfly-reverb
+  calf
+  zam-plugins
+  distrho-ports
   pipewire.jack
   qpwgraph
 ];
