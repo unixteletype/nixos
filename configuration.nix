@@ -1,5 +1,6 @@
 { ... }: {
   imports = [
+    ./modules/web-hosting.nix
     ./hardware-configuration.nix
     ./modules/boot.nix
     ./modules/plymouth.nix
