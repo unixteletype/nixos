@@ -1,5 +1,6 @@
 
 { pkgs, ... }: {
+  imports = [ ./audio-jack-wrapper.nix ];
   musnix = {
     enable = true;
     rtcqs.enable = true;
@@ -12,6 +13,7 @@
 environment.systemPackages = with pkgs; [
   ardour
   pipewire.jack
+  qpwgraph
 ];
   security.rtkit.enable = true;
   services.pipewire = {
