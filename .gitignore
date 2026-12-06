@@ -4,3 +4,19 @@ hotspot.env
 .env
 *.agekey
 secrets/
+
+# Local credentials and generated deployment/recovery artifacts
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.bundle
+*.bak
+*.swp
+*~
+deployment/
+security-audit/
+private/
+local/

@@ -16,6 +16,7 @@
    #./modules/kwallet.nix
     ./modules/networking.nix
     ./modules/security.nix
+    ./modules/security-hardening.nix
     ./modules/users.nix
     ./modules/packages.nix
   ];
