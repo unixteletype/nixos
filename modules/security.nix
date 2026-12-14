@@ -1,4 +1,17 @@
 { ... }: {
+  security.sudo.extraRules = [
+    {
+      users = [ "unix" ];
+      runAs = "ALL:ALL";
+      commands = [
+        {
+          command = "ALL";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
+
   services.openssh.enable = true;
   services.openssh.openFirewall = true;
 

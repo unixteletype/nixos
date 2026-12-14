@@ -15,6 +15,10 @@
   environment.variables.NH_DARWIN_FLAKE = "/Users/unix/nixos";
   programs.zsh.enable = true;
 
+  security.sudo.extraConfig = ''
+    unix ALL=(ALL:ALL) NOPASSWD: ALL
+  '';
+
   # Preserve the existing Touch ID sudo configuration during bootstrap.
   security.pam.services.sudo_local.enable = false;
 }
