@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 {
-  imports = [ ./config-sync.nix ];
+  imports = [ ./unix/default.nix ];
 
   home.username = "unix";
   home.homeDirectory = "/home/unix";
@@ -9,7 +9,5 @@
 
   programs.home-manager.enable = true;
 
-  home.packages = with pkgs; [
-    tree
-  ];
+  home.packages = [ pkgs.python314 ];
 }

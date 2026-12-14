@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+case "$(uname -s)-$(uname -m)" in
+  Darwin-arm64) target=darwin; name=unix-677 ;;
+  Linux-x86_64) target=os; name=nixos ;;
+  *) echo "Unsupported platform" >&2; exit 1 ;;
+esac
+case "${1:-build}" in
+  build) exec nh "$target" build "$PWD" -H "$name" ;;
+  check)
+    nix flake check --no-update-lock-file
+    for shell in default python rust c web node ml infrastructure; do
+      nix eval --no-update-lock-file --raw ".#devShells.$(nix eval --impure --raw --expr builtins.currentSystem).$shell.drvPath"
+      echo
+    done
+    ;;
+  switch)
+    [[ "$PWD" == "$HOME/nixos" ]] || { echo 'Activate from ~/nixos' >&2; exit 1; }
+    [[ "$(id -un)" == unix ]] || exit 1
+    if [[ "$target" == os ]]; then
+      [[ "$(hostname -s)" == nixos ]] || exit 1
+    else
+      [[ "$(scutil --get LocalHostName)" == unix-677 ]] || exit 1
+    fi
+    exec nh "$target" switch "$PWD" -H "$name" ;;
+  *) echo 'Usage: scripts/host [check|build|switch]' >&2; exit 2 ;;
+esac

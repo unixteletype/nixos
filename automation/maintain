@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+[[ "$(id -un)" == unix ]] || exit 0
+export GIT_TERMINAL_PROMPT=0
+state="$HOME/.local/state/nixos-maintenance"
+mkdir -p "$state"
+[[ ! -f "$state/paused" ]] || exit 0
+cd "$HOME/nixos"
+[[ "$(git rev-parse --show-toplevel)" == "$PWD" ]] || exit 1
+mkdir "$state/busy" 2>/dev/null || exit 0
+trap 'rmdir "$state/busy"' EXIT
+exec >>"$state/maintenance.log" 2>&1
+echo "$(date -u) $1"
+url=https://github.com/unixteletype/nixos.git
+clean_main() {
+  [[ "$(git branch --show-current)" == main && -z "$(git status --porcelain)" ]] ||
+    { echo "Paused for local edits or another branch"; exit 1; }
+}
+clean_main
+git fetch --no-tags "$url" refs/heads/main
+tip=$(git rev-parse FETCH_HEAD)
+clean_main
+git merge-base --is-ancestor HEAD "$tip" || { echo "Local commits require review"; exit 1; }
+git merge --ff-only "$tip"
+echo "Synced $(git rev-parse HEAD)"
+case "$1" in
+  sync) exit 0 ;;
+  daily) nix flake update --output-lock-file "$state/proposed.lock"; exit 0 ;;
+  weekly) ;;
+  *) exit 2 ;;
+esac
+week=$(date +%G-W%V)
+branch="updates/$week"
+if git show-ref --verify --quiet "refs/heads/$branch"; then
+  echo "Already prepared $branch"; exit 0
+fi
+tmp=$(mktemp -d "$state/work.XXXXXXXX")
+git worktree add --detach "$tmp" "$tip"
+trap 'git worktree remove "$tmp" || echo "Review $tmp"; rmdir "$state/busy"' EXIT
+(
+  cd "$tmp"
+  nix flake update
+  if git diff --quiet -- flake.lock; then echo "Already up to date"; exit 0; fi
+  git add flake.lock
+  [[ "$(git diff --cached --name-only)" == flake.lock ]]
+  git -c user.name='Nix updater' -c user.email='nix@localhost' -c commit.gpgSign=false commit -m "Update flake inputs for $week"
+  nix flake check --no-update-lock-file
+  nix build --no-update-lock-file --out-link "$state/darwin-candidate" '.#darwinConfigurations.unix-677.system'
+  git branch "$branch" HEAD
+  echo "Mac passed $(git rev-parse HEAD). Test $branch on the Victus before merging."
+)

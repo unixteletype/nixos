@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ref=$(git rev-parse --verify "${1:-HEAD}^{commit}")
+echo "Testing $ref on Victus"
+git bundle create - "${1:-HEAD}" | ssh nixos '
+  set -eu
+  test "$(id -un)" = unix && test "$(hostname -s)" = nixos
+  mkdir -p "$HOME/Projects"
+  root=$(mktemp -d "$HOME/Projects/nixos-test.XXXXXXXX")
+  echo "Isolated Linux checkout: $root"
+  cat > "$root/input.bundle"
+  git init -q "$root/repo"
+  cd "$root/repo"
+  git fetch "$root/input.bundle" "'"$ref"'"
+  git checkout -q --detach FETCH_HEAD
+  test "$(git rev-parse HEAD)" = "'"$ref"'"
+  ./scripts/host check
+  nix build --no-update-lock-file --out-link "$root/result" .#nixosConfigurations.nixos.config.system.build.toplevel
+  echo "Linux passed $(git rev-parse HEAD)"
+'

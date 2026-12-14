@@ -9,6 +9,8 @@
 
       modules = [
         ../configuration.nix
+        ./interactive.nix
+        ../automation/linux.nix
 
         inputs.musnix.nixosModules.musnix
 
