@@ -4,6 +4,7 @@
     modules = [
         ./interactive.nix
       ../darwin.nix
+      ../modules/mac-local-ai.nix
       ../automation/mac.nix
       inputs.home-manager.darwinModules.home-manager
       {
