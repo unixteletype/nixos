@@ -8,6 +8,19 @@ case "$(uname -s)-$(uname -m)" in
 esac
 case "${1:-build}" in
   build) exec nh "$target" build "$PWD" -H "$name" ;;
+  update|outdated)
+    [[ "$target" == os ]] || { echo "Linux updates only" >&2; exit 2; }
+    exec 9>"$(git rev-parse --git-path rebuild-update.lock)"
+    flock -n 9 || { echo "Another update is running" >&2; exit 1; }
+    if [[ "$1" == outdated ]]; then
+      exec python3 scripts/upstream.py --check
+    fi
+    python3 scripts/upstream.py
+    nix flake update
+    bash scripts/host check
+    bash scripts/host build
+    echo "Review git diff, then run rebuild switch to activate."
+    ;;
   check)
     nix flake check --no-update-lock-file
     for shell in default python rust c web node ml infrastructure; do
@@ -24,5 +37,5 @@ case "${1:-build}" in
       [[ "$(scutil --get LocalHostName)" == unix-677 ]] || exit 1
     fi
     exec nh "$target" switch "$PWD" -H "$name" ;;
-  *) echo 'Usage: scripts/host [check|build|switch]' >&2; exit 2 ;;
+  *) echo 'Usage: scripts/host [check|build|switch|update|outdated]' >&2; exit 2 ;;
 esac

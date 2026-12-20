@@ -4,7 +4,7 @@
     pname = "codex";
     inherit (pin) version;
     src = pkgs.fetchurl {
-      url = "https://github.com/openai/codex/releases/download/rust-v${pin.version}/codex-x86_64-unknown-linux-musl.tar.gz";
+      url = "https://github.com/${pin.repo}/releases/download/${pin.prefix}${pin.version}/${pin.asset}";
       inherit (pin) sha256;
     };
     dontUnpack = true;

@@ -9,6 +9,19 @@ in {
     wantedBy = [ "timers.target" ];
     timerConfig = { OnStartupSec = "1min"; OnUnitInactiveSec = "5min"; };
   };
+  # Check stable releases without modifying the checkout or activating a build.
+  systemd.user.services.nixos-upstream = {
+    unitConfig.ConditionUser = "unix";
+    serviceConfig = {
+      Type = "oneshot";
+      WorkingDirectory = "/home/unix/nixos";
+      ExecStart = "${pkgs.python3}/bin/python3 ${../scripts/upstream.py} --check";
+    };
+  };
+  systemd.user.timers.nixos-upstream = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnCalendar = "daily"; Persistent = true; RandomizedDelaySec = "15min"; };
+  };
   systemd.services.nixos-clean.serviceConfig = {
     Type = "oneshot";
     ExecStart = toString jobs.cleanup;
