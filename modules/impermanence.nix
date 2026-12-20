@@ -1,6 +1,13 @@
 { lib, ... }: {
   fileSystems."/persist".neededForBoot = true;
 
+  # A missing bind mount must not create fresh databases or a new identity.
+  systemd.services = {
+    # PostgreSQL already requires the mount containing its versioned dataDir.
+    matrix-synapse.unitConfig.RequiresMountsFor = "/var/lib/matrix-synapse";
+    firefox-sync-secrets.unitConfig.RequiresMountsFor = "/var/lib/firefox-syncserver";
+  };
+
   sops.age.keyFile = lib.mkForce
     "/persist/var/lib/sops-nix/key.txt";
 
@@ -34,6 +41,22 @@
     directories = [
       "/etc/nixos"
       "/var/lib/nixos"
+      {
+        directory = "/var/lib/postgresql";
+        user = "postgres";
+        group = "postgres";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/matrix-synapse";
+        user = "matrix-synapse";
+        group = "matrix-synapse";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/firefox-syncserver";
+        mode = "0700";
+      }
       "/var/lib/userborn"
       {
         directory = "/var/lib/sops-nix";

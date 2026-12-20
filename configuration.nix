@@ -1,6 +1,8 @@
 { ... }: {
   imports = [
     ./modules/web-hosting.nix
+    ./modules/personal-services.nix
+    ./modules/crab-hole.nix
     ./hardware-configuration.nix
     ./modules/boot.nix
     ./modules/plymouth.nix
