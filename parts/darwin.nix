@@ -13,6 +13,7 @@
           useGlobalPkgs = true;
           useUserPackages = true;
           users.unix = {
+            services.disk-explorer.enable = true;
             imports = [ ../home/unix ../home/mac-python.nix ];
             home.homeDirectory = "/Users/unix";
             home.stateVersion = "26.11";
