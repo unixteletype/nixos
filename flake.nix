@@ -1,6 +1,10 @@
 {
   description = "unix on Apple Silicon and x86_64 NixOS";
   inputs = {
+    disk-explorer = {
+      url = "github:unixteletype/disk-explorer/cda7038125cee1b2bc680b35884842e219276a46";
+      inputs.home-manager.follows = "home-manager";
+    };
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
     flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
