@@ -21,7 +21,7 @@
   outputs = inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [ "aarch64-darwin" "x86_64-linux" ];
-      flake.templates.app = { path = ./templates/app; description = "Nix application with reusable GitHub CI"; };
+      flake.templates.app = { path = ./templates/app; description = "Nix application for native CI"; };
       imports = [ ./parts/darwin.nix ./parts/nixos.nix ./parts/dev.nix ];
     };
 }

@@ -8,6 +8,12 @@ let
   };
 in {
   launchd.user.agents = {
+    native-ci.serviceConfig = {
+      ProgramArguments = [ (toString jobs.nativeCI) ];
+      StartInterval = 300;
+      RunAtLoad = true;
+      ProcessType = "Background";
+    };
     nixos-sync = agent "sync" { StartInterval = 300; };
     nixos-check = agent "daily" { StartCalendarInterval = { Hour = 12; Minute = 12; }; };
     nixos-update = agent "weekly" { StartCalendarInterval = { Weekday = 6; Hour = 11; Minute = 22; }; };

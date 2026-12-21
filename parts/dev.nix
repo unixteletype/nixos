@@ -4,6 +4,7 @@
     web = mkShell { packages = with pkgs; [ nodejs pnpm yarn bun ]; };
     tools = with pkgs; [ git gnumake python314 nodejs cargo rustc ];
   in {
+    packages.native-ci = (import ../automation/jobs.nix { inherit pkgs; }).nativeCI;
     packages.nh = pkgs.nh;
     formatter = pkgs.nixfmt;
     devShells = {
