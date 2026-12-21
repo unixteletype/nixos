@@ -24,3 +24,22 @@ On Linux inspect `systemctl --user status native-ci.timer` and run `systemctl --
 ## Deployment and rollback
 
 Review the exact successful commit and local changes before activating through the existing host wrapper. Never switch a dirty checkout as if it were the tested commit. Keep prior generations. Revert unwanted commits through Git and allow fresh builds. For host recovery see MAINTENANCE.md. Stopping the timer or unloading the agent leaves prior generations intact.
+
+## CI decision, December 2026
+
+Keep the two trusted-main workers. Defer Hydra, PostgreSQL and a monitoring service. The main failure observed was a delayed SSH relay. A scheduler still needs authenticated access to both builders. Revisit if builds regularly queue behind other projects, required revisions are skipped, or multiple maintainers need history and scoped access.
+
+### Evidence and limits
+
+- GitHub merge to final green on both systems took 50 seconds for the configuration PR #4, 317 seconds for Disk Explorer #17 and 35 seconds for #18. These samples include manual polls. Pending to success on Darwin was 25, 12 and 12 seconds respectively. Linux statuses can arrive one Mac polling interval late. These are end-to-end observations, not pure build times or a queue SLA.
+- launchd runs at load and every five minutes. The enabled Linux user timer starts after one minute and waits five minutes after completion. Jobs run serially and coalesce intermediate commits. A lock prevents concurrent runs. A long build can delay the next poll indefinitely.
+- Each project retains one latest successful result link, the latest log, status and a growing Git mirror. Measured combined host and application closure sizes were below 18 GiB per worker, before discounting overlap with installed generations. This is an upper bound on referenced NAR bytes for this sample, not extra physical disk usage. Check closure size with `nix path-info -S` on resolved result links and mirror growth with `du -sk`. No automatic pruning.
+- Isolated worker simulations with mocked commands verified stale remote success becomes pending, successful duplicates skip, interrupted pending work retries and a failed revision waits for explicit retry. User job registration and fresh invocations are separate from a reboot test. Verify after the next approved restart before claiming persistence.
+
+### Recovery
+
+Compare the exact main SHA with both status records, both result links and the two GitHub contexts. A green older commit or a successful timer exit alone is insufficient. If stale after two expected polls, check running builds, paused markers, timer registration and SSH availability before retrying. A private revision must reach Linux first. After Linux finishes, run the Mac poll again. If user presence is required, restore an authorized session. Never weaken SSH policy to clear a pending status. Repeat the comparison after login or reboot. Retain the prior working output on failure.
+
+### Cost of switching
+
+[Hydra](https://github.com/NixOS/hydra) offers jobsets, scheduling and history. A pilot would need an isolated service account, trusted inputs, restricted builder access, private UI, log and output retention limits, and a separate database role. Budget for schema upgrades, [PostgreSQL backups](https://www.postgresql.org/docs/current/backup.html), restore drills and rebuildable store outputs. Database recovery alone cannot restore missing outputs. Compare against the same native revisions in parallel, test offline recovery and keep current workers authoritative until parity is demonstrated. No deployment or configuration changes in this decision.
