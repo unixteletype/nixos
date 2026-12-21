@@ -18,27 +18,26 @@ nh os build . --hostname nixos
 nh os switch . --hostname nixos
 ```
 
-## Automatic publication of saved changes
+## Continuous integration and delivery
 
-Home Manager configures the `nixos-config-sync` user timer. While the user session is running, it checks about every 30 seconds. A changed tree must remain stable for at least 20 seconds before validation begins.
+GitHub Actions checks the locked flake, native toolchain, development shells and host derivation on Linux and Apple Silicon for pull requests and main. Use Actions → Infrastructure → Run workflow with full enabled for complete builds. Large systems may exceed hosted disk limits. No job activates a machine. Scheduled sync pulls clean main checkouts every five minutes. See [maintenance](MAINTENANCE.md) for activation and rollback.
 
-The worker creates a temporary Git index and an immutable snapshot, checks for sensitive filenames and credential patterns, scans the snapshot and Git history with Gitleaks, and builds the snapshot with Nix. It commits and pushes only after validation succeeds and after checking that neither the working files nor the user's Git index changed during validation. It never runs `nh os switch`.
-
-- Saved tracked files and new files not excluded by `.gitignore` are candidates for publication, including deletions.
-- Manual staging pauses automatic commits, so interactive Git work is not overwritten. After an explicit commit, the next timer run validates and pushes it.
-- Failed scans or builds leave edits local. A failed push leaves the validated local commit available for retry.
-- A different branch, unexpected remote, divergent remote history, symlink/submodule, or file larger than 4 MiB stops automatic publication for manual review. The worker never force-pushes or resets working files.
-- The SSH deploy key is outside the repository and has write access only to this GitHub repository. GitHub host keys were obtained from the GitHub metadata API.
-- The worker uses the scanner and script installed by Home Manager. Changes to these implementation files or the timer configuration take effect after the next reviewed `nh os switch`.
+### Start an application
 
 ```sh
-systemctl --user status nixos-config-sync.timer
-journalctl --user -u nixos-config-sync.service -n 40
-systemctl --user stop nixos-config-sync.timer
-systemctl --user start nixos-config-sync.timer
+nix flake new -t github:unixteletype/nixos#app my-app
+cd my-app
+nix flake lock
+git init -b main
+git add flake.nix flake.lock .github
+nix flake check --no-update-lock-file
+nix build --no-link
+nix run
 ```
 
-Stop the timer before making private experiments in this repository. For a persistent change, disable or modify its Home Manager declaration; the next Home Manager activation restores the declared timer state. Closing the user session or shutting down the machine stops this session-based automation.
+Replace hello with your package and smoke test. Commit the lock and workflow. Linux runs by default. Enable darwin in the caller for Apple Silicon. Existing apps can copy templates/app/.github/workflows/ci.yml if they expose packages.<system>.default and checks.<system>. Review the pinned reusable workflow revision when updating.
+
+Main pushes upload each successful platform’s Nix binary cache and output.txt for three days. Only use artifacts from a successful overall run at the intended commit. These unsigned caches are for trusted builds, never secrets or local data. To reproduce locally, check out the same commit and run nix build --no-update-lock-file. Revert a release through a reviewed Git revert. No automatic installation.
 
 ## Credentials and publication checks
 
@@ -50,5 +49,3 @@ nix shell --inputs-from . nixpkgs#python3 --command python3 tests/test_auto_sync
 ```
 
 The publication guard is a focused check, not proof that every secret format is detected. Gitleaks adds broader credential detection. If a real credential is committed or pushed, rotate it; deleting the current file does not remove historical exposure.
-
-To request a sync check immediately, run `systemctl --user start nixos-config-sync.service`. A newly observed edit still waits for the debounce period.
