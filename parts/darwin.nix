@@ -9,6 +9,7 @@
       inputs.home-manager.darwinModules.home-manager
       {
         home-manager = {
+          sharedModules = [ inputs.disk-explorer.homeManagerModules.default ];
           useGlobalPkgs = true;
           useUserPackages = true;
           users.unix = {

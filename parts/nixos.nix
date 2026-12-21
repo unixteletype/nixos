@@ -37,6 +37,7 @@
           };
 
           home-manager = {
+            sharedModules = [ inputs.disk-explorer.homeManagerModules.default ];
             useGlobalPkgs = true;
             useUserPackages = true;
 

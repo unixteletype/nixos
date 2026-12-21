@@ -43,3 +43,9 @@ Compare the exact main SHA with both status records, both result links and the t
 ### Cost of switching
 
 [Hydra](https://github.com/NixOS/hydra) offers jobsets, scheduling and history. A pilot would need an isolated service account, trusted inputs, restricted builder access, private UI, log and output retention limits, and a separate database role. Budget for schema upgrades, [PostgreSQL backups](https://www.postgresql.org/docs/current/backup.html), restore drills and rebuildable store outputs. Database recovery alone cannot restore missing outputs. Compare against the same native revisions in parallel, test offline recovery and keep current workers authoritative until parity is demonstrated. No deployment or configuration changes in this decision.
+
+## Disk Explorer user service
+
+Both hosts import the pinned Home Manager module. It is disabled by default. Keep its own application dependencies locked to the reviewed upstream revision. When updating the pin, check both native results and review the lockfile before merging. A host build does not activate a service.
+
+To opt in on one machine, add `services.disk-explorer.enable = true;` inside its Home Manager user configuration, leaving the other host unchanged. First verify a readable persistent inventory and check the port. Follow the [viewer setup and rollback guide](https://github.com/unixteletype/disk-explorer/blob/cda7038125cee1b2bc680b35884842e219276a46/docs/user-services.md). Obtain approval before switching.
