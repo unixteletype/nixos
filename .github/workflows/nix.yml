@@ -1,0 +1,73 @@
+name: Reusable Nix
+on:
+  workflow_call:
+    inputs:
+      host:
+        type: boolean
+        default: false
+      full:
+        type: boolean
+        default: false
+      darwin:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(inputs.darwin && '["ubuntu-24.04","macos-15"]' || '["ubuntu-24.04"]') }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
+        with:
+          github_access_token: ${{ github.token }}
+      - name: Test locked flake and verify target
+        shell: bash
+        env:
+          HOST_CONFIG: ${{ inputs.host }}
+          FULL: ${{ inputs.full }}
+        run: |
+          set -euo pipefail
+          test -f flake.lock
+          system=$(nix eval --impure --raw --expr builtins.currentSystem)
+          case "$RUNNER_OS:$system" in
+            Linux:x86_64-linux) target=nixosConfigurations.nixos.config.system.build.toplevel ;;
+            macOS:aarch64-darwin) target=darwinConfigurations.unix-677.system ;;
+            *) exit 1 ;;
+          esac
+          if [[ "$HOST_CONFIG" == true ]]; then
+            bash scripts/host check
+          else
+            nix flake check --no-update-lock-file
+            target="packages.$system.default"
+          fi
+          mode=evaluated
+          if [[ "$HOST_CONFIG" != true || "$FULL" == true ]]; then
+            nix build --no-link --no-update-lock-file ".#$target"
+            mode=built
+          fi
+          git diff --exit-code -- flake.lock
+          printf '%s %s %s\n' "$system" "$target" "$mode" >> "$GITHUB_STEP_SUMMARY"
+      - name: Prepare application delivery
+        if: ${{ !inputs.host && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=$(nix build --no-link --print-out-paths --no-update-lock-file .#default)
+          nix copy --to "file://$RUNNER_TEMP/cache" "$out"
+          printf '%s\n' "$out" > "$RUNNER_TEMP/cache/output.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !inputs.host && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        with:
+          name: nix-${{ matrix.runner }}-${{ github.sha }}
+          path: ${{ runner.temp }}/cache
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
