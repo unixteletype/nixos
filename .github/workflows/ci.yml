@@ -1,0 +1,23 @@
+name: Infrastructure
+on:
+  push:
+    branches: [main, ci/nix-first]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Build both complete systems without activating
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: hosts-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+jobs:
+  hosts:
+    uses: ./.github/workflows/nix.yml
+    with:
+      host: true
+      darwin: true
+      full: ${{ inputs.full || false }}

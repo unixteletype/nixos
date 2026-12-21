@@ -23,6 +23,13 @@ case "${1:-build}" in
     ;;
   check)
     nix flake check --no-update-lock-file
+    if [[ "$target" == darwin ]]; then
+      output="darwinConfigurations.$name.system"
+    else
+      output="nixosConfigurations.$name.config.system.build.toplevel"
+    fi
+    nix eval --no-update-lock-file --raw ".#$output.drvPath"
+    echo
     for shell in default python rust c web node ml infrastructure; do
       nix eval --no-update-lock-file --raw ".#devShells.$(nix eval --impure --raw --expr builtins.currentSystem).$shell.drvPath"
       echo
