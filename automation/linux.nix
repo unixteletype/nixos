@@ -1,6 +1,19 @@
 { pkgs, ... }:
 let jobs = import ./jobs.nix { inherit pkgs; };
 in {
+  systemd.user.services.native-ci = {
+    unitConfig.ConditionUser = "unix";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = toString jobs.nativeCI;
+      TimeoutStartSec = "infinity";
+      Nice = 10;
+    };
+  };
+  systemd.user.timers.native-ci = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnStartupSec = "1min"; OnUnitInactiveSec = "5min"; };
+  };
   systemd.user.services.nixos-sync = {
     unitConfig.ConditionUser = "unix";
     serviceConfig = { Type = "oneshot"; ExecStart = "${jobs.maintain} sync"; };

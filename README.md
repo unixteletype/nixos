@@ -20,7 +20,9 @@ nh os switch . --hostname nixos
 
 ## Continuous integration and delivery
 
-GitHub Actions checks the locked flake, native toolchain, development shells and host derivation on Linux and Apple Silicon for pull requests and main. Use Actions → Infrastructure → Run workflow with full enabled for complete builds. Large systems may exceed hosted disk limits. No job activates a machine. Scheduled sync pulls clean main checkouts every five minutes. See [maintenance](MAINTENANCE.md) for activation and rollback.
+The Victus runs the Linux worker with a systemd user timer. The Mac runs the Apple Silicon worker with launchd. Each polls every five minutes while its user session is active. Only reviewed main branches on the local allowlist are trusted. Keep write and merge access limited to trusted maintainers. No public PR jobs, hosted runners, system switches or credential forwarding.
+
+The Victus fetches public repositories independently. The Mac passes private main history over SSH and publishes both commit statuses using its existing GitHub login. Private updates and Linux status reporting wait for the Mac and SSH connectivity. Both workers check locked flakes and build the native system or default application. Nix keeps the last successful output linked locally. See [worker operations](docs/native-ci.md).
 
 ### Start an application
 
@@ -29,15 +31,13 @@ nix flake new -t github:unixteletype/nixos#app my-app
 cd my-app
 nix flake lock
 git init -b main
-git add flake.nix flake.lock .github
+git add flake.nix flake.lock
 nix flake check --no-update-lock-file
 nix build --no-link
 nix run
 ```
 
-Replace hello with your package and smoke test. Commit the lock and workflow. Linux runs by default. Enable darwin in the caller for Apple Silicon. Existing apps can copy templates/app/.github/workflows/ci.yml if they expose packages.<system>.default and checks.<system>. Review the pinned reusable workflow revision when updating.
-
-Main pushes upload each successful platform’s Nix binary cache and output.txt for three days. Only use artifacts from a successful overall run at the intended commit. These unsigned caches are for trusted builds, never secrets or local data. To reproduce locally, check out the same commit and run nix build --no-update-lock-file. Revert a release through a reviewed Git revert. No automatic installation.
+Replace hello with your package and smoke test. Push main and register the repository on both machines following the worker guide. Review code before merging. Each application must support both architectures.
 
 ## Credentials and publication checks
 

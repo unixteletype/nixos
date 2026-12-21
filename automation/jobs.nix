@@ -2,6 +2,11 @@
 let
   bins = pkgs.lib.makeBinPath [ pkgs.git pkgs.coreutils pkgs.bash pkgs.openssh ];
 in {
+  nativeCI = pkgs.writeShellScript "native-ci" ''
+    export PATH="${bins}:${pkgs.gh}/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+    [ "$(id -un)" = unix ] || exit 0
+    exec ${pkgs.python3}/bin/python3 ${./native-ci.py}
+  '';
   maintain = pkgs.writeShellScript "maintain" ''
     export PATH="${bins}:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/usr/bin:/bin"
     exec ${pkgs.bash}/bin/bash ${./maintain} "$@"
