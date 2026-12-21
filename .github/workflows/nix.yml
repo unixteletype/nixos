@@ -20,7 +20,7 @@ jobs:
       matrix:
         runner: ${{ fromJSON(inputs.darwin && '["ubuntu-24.04","macos-15"]' || '["ubuntu-24.04"]') }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: ${{ inputs.full && 330 || 60 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -50,7 +50,7 @@ jobs:
           fi
           mode=evaluated
           if [[ "$HOST_CONFIG" != true || "$FULL" == true ]]; then
-            nix build --no-link --no-update-lock-file ".#$target"
+            nix build --no-link --no-update-lock-file --print-build-logs ".#$target"
             mode=built
           fi
           git diff --exit-code -- flake.lock
