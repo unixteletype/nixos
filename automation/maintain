@@ -32,8 +32,10 @@ case "$1" in
 esac
 week=$(date +%G-W%V)
 branch="updates/$week"
-if git show-ref --verify --quiet "refs/heads/$branch"; then
-  echo "Already prepared $branch"; exit 0
+# A proposal is released only after review and local branch cleanup.
+proposal=$(git for-each-ref --count=1 --format='%(refname:short)' refs/heads/updates/)
+if [[ -n "$proposal" ]]; then
+  echo "Review and close $proposal before preparing another update"; exit 0
 fi
 tmp=$(mktemp -d "$state/work.XXXXXXXX")
 git worktree add --detach "$tmp" "$tip"
