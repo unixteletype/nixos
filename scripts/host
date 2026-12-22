@@ -7,6 +7,8 @@ case "$(uname -s)-$(uname -m)" in
   *) echo "Unsupported platform" >&2; exit 1 ;;
 esac
 case "${1:-build}" in
+  status|fetch|sync) exec python3 scripts/ci.py "$1" ;;
+  ci) exec ./scripts/verify-native-ci ;;
   build) exec nh "$target" build "$PWD" -H "$name" ;;
   update|outdated)
     [[ "$target" == os ]] || { echo "Linux updates only" >&2; exit 2; }
@@ -44,5 +46,5 @@ case "${1:-build}" in
       [[ "$(scutil --get LocalHostName)" == unix-677 ]] || exit 1
     fi
     exec nh "$target" switch "$PWD" -H "$name" ;;
-  *) echo 'Usage: scripts/host [check|build|switch|update|outdated]' >&2; exit 2 ;;
+  *) echo 'Usage: scripts/host [status|fetch|sync|ci|check|build|switch|update|outdated]' >&2; exit 2 ;;
 esac

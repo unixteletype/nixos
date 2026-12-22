@@ -53,3 +53,13 @@ Run `./scripts/verify-native-ci` from the infrastructure checkout with GitHub CL
 It checks scheduler registration, pause markers, relay access, both built-in projects' current main statuses on GitHub and each host, result directories and packaged viewer revisions.
 A nonzero exit can mean a build is still pending. Inspect the logs above before retrying.
 This snapshot cannot prove a fresh poll after restart, the system output's provenance or activation.
+
+## Compare checkout, CI and active system
+
+Use `rebuild status` or `./scripts/host status`. Compare the live GitHub SHA with HEAD.
+Matching store paths show identical system outputs, not necessarily identical commits.
+`rebuild ci` on Linux inspects the Linux worker directly and both published GitHub results.
+On Darwin it also inspects the remote worker over SSH. Linux uses the public GitHub API.
+`rebuild fetch` refreshes origin/main. `rebuild sync` only fast-forwards clean main
+after both GitHub statuses and the local infrastructure result pass for the fetched SHA.
+This manual gate does not change the existing scheduled sync job. No command above activates a host.
