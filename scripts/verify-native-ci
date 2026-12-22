@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Run on the Mac. Use the same SSH options as automation/native-ci.py.
+# Linux checks the Mac through GitHub. Darwin also checks Linux over SSH.
 set -euo pipefail
+if [[ $(uname -s) == Linux ]]; then
+  exec python3 "$(dirname "$0")/ci.py" ci
+fi
 relay=(ssh -oBatchMode=yes -oConnectTimeout=8 -oStrictHostKeyChecking=yes -i "$HOME/.ssh/nixos" nixos)
 launchctl print "gui/$(id -u)/org.nixos.native-ci" >/dev/null
 "${relay[@]}" 'systemctl --user is-active --quiet native-ci.timer && test ! -e ~/.local/state/native-ci/paused'
