@@ -1,6 +1,10 @@
 {
   description = "unix on Apple Silicon and x86_64 NixOS";
   inputs = {
+    bubblewrap-src = {
+      url = "github:containers/bubblewrap/v0.13.1";
+      flake = false;
+    };
     disk-explorer = {
       url = "github:unixteletype/disk-explorer/7fff8099d5566b5e808f3b35388601c701ab28b2";
       inputs.home-manager.follows = "home-manager";
