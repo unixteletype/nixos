@@ -46,3 +46,10 @@ Keep mirrors, logs and results private. The Mac needs authenticated Git, `gh` an
 [The baseline](https://github.com/unixteletype/nixos/pull/9) found relay delays. Hydra would still need builder access and add database recovery work. Revisit if queues or missed revisions become routine. Monitor mirror growth with `du -sk` and closure sizes with `nix path-info -S`. Shared paths overlap.
 
 [Disk Explorer](https://github.com/unixteletype/disk-explorer/blob/main/docs/user-services.md) runs separately. The Mac configuration enables the viewer. Linux and automatic delivery remain opt-in.
+
+## Check both workers from the Mac
+
+Run `./scripts/verify-native-ci` from the infrastructure checkout with GitHub CLI authenticated.
+It checks scheduler registration, pause markers, relay access, both built-in projects' current main statuses on GitHub and each host, result directories and packaged viewer revisions.
+A nonzero exit can mean a build is still pending. Inspect the logs above before retrying.
+This snapshot cannot prove a fresh poll after restart, the system output's provenance or activation.
