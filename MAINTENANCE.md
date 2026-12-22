@@ -31,3 +31,21 @@ The weekly job waits for existing proposals to close once the guard is activated
 - Cleanup preserves five recent generations and the last 30 days. It skips GC root cleanup. Deletion and optimization require separate approval and the root-owned `/etc/nixos-maintenance-gc-enabled` marker.
 
 Use [native CI controls](docs/native-ci.md) to pause builds independently.
+
+## Unattended NixOS delivery
+
+Scheduled checkout updates require clean main, both published checks and the local CI output.
+On Victus, nixos-delivery.timer checks every five minutes. It independently rebuilds the
+GitHub revision, compares the store path, then tries it before changing the boot profile.
+Only the owner's two native successes on current main qualify. Treat merge access and the
+owner's GitHub credentials as equivalent to root access. The Mac remains manually activated.
+
+Inspect with `journalctl -u nixos-delivery -n 40`. Pause new trials with
+`sudo touch /var/lib/nixos/delivery/paused`. Rename that marker to resume.
+A failed trial restores the previous system and holds the revision in `failed`.
+Inspect logs and fix forward or revert. A pending trial is retried for recovery by
+a six-minute watchdog and on the next delivery run. Select the previous boot entry
+for manual recovery. This cannot undo data migrations, detect every connectivity
+failure or repair a kernel that fails on the next boot. No automatic reboots.
+The Linux flake check exercises recovery in a VM. Native NixOS trial switching and
+systemd provide the single-host rollout without adding a deploy-rs controller.

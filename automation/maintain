@@ -18,11 +18,14 @@ clean_main() {
     { echo "Paused for local edits or another branch"; exit 1; }
 }
 clean_main
-git fetch --no-tags "$url" refs/heads/main
-tip=$(git rev-parse FETCH_HEAD)
+git fetch --no-tags "$url" refs/heads/main:refs/remotes/origin/main
+tip=$(git rev-parse origin/main)
 clean_main
 git merge-base --is-ancestor HEAD "$tip" || { echo "Local commits require review"; exit 1; }
-git merge --ff-only "$tip"
+if [[ $(git rev-parse HEAD) != "$tip" ]]; then
+  python3 "$VERIFY_SYNC" sync
+  tip=$(git rev-parse HEAD)
+fi
 echo "Synced $(git rev-parse HEAD)"
 case "$1" in
   sync) exit 0 ;;

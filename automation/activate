@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+profile=/nix/var/nix/profiles/system
+state=/var/lib/nixos/delivery
+mkdir -p "$state"
+exec 9>"$state/lock"
+flock -w 90 9 || exit 1
+if [[ $1 == recover ]]; then
+  [[ -f $state/pending ]] || exit 0
+  read -r old rev < "$state/pending"
+  echo "$rev" > "$state/failed"
+  action="test"
+  if [[ $(readlink -f "$profile") != "$old" ]]; then
+    action=switch
+    nix-env --profile "$profile" --set "$old"
+  fi
+  "$old/bin/switch-to-configuration" "$action"
+  test "$(readlink -f /run/current-system)" = "$old"
+  mv "$state/pending" "$state/recovered"
+  exit 0
+fi
+new=$(readlink -e "$1") rev=$2 probe=$3
+old=$(readlink -f /run/current-system)
+[[ $old == "$(readlink -f "$profile")" && ! -e $state/pending ]]
+[[ -x $new/bin/switch-to-configuration && $rev =~ ^[0-9a-f]{40}$ ]]
+[[ ! -e $state/paused && $(cat "$state/failed" 2>/dev/null || true) != "$rev" ]]
+"$probe"
+[[ $new != "$old" ]] || exit 0
+unit="nixos-recover-$$"
+systemd-run --unit="$unit" --on-active=6m --timer-property=AccuracySec=1s \
+  --setenv="PATH=$PATH" "$0" recover
+echo "$old $rev" > "$state/pending"
+on_exit() {
+  local rc=$?
+  if [[ -f $state/pending ]]; then flock -u 9; "$0" recover; fi
+  exit "$rc"
+}
+trap on_exit EXIT
+timeout -k 10 120 "$new/bin/switch-to-configuration" test
+test "$(readlink -f /run/current-system)" = "$new"
+deadline=$((SECONDS + 60))
+until "$probe"; do
+  [[ $SECONDS -lt $deadline && ! -e $state/paused ]] || exit 1
+  sleep 3
+done
+[[ ! -e $state/paused ]]
+nix-env --profile "$profile" --set "$new"
+timeout -k 10 90 "$new/bin/switch-to-configuration" boot
+test "$(readlink -f "$profile")" = "$new"
+"$probe"
+mv "$state/pending" "$state/previous"
+systemctl stop "$unit.timer"

@@ -11,6 +11,7 @@
         ../configuration.nix
         ./interactive.nix
         ../automation/linux.nix
+        ../automation/delivery.nix
 
         inputs.musnix.nixosModules.musnix
 
