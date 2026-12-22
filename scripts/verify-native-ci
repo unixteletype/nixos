@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Run on the Mac. Use the same SSH options as automation/native-ci.py.
+set -euo pipefail
+relay=(ssh -oBatchMode=yes -oConnectTimeout=8 -oStrictHostKeyChecking=yes -i "$HOME/.ssh/nixos" nixos)
+launchctl print "gui/$(id -u)/org.nixos.native-ci" >/dev/null
+"${relay[@]}" 'systemctl --user is-active --quiet native-ci.timer && test ! -e ~/.local/state/native-ci/paused'
+cd "$HOME/.local/state/native-ci"
+test ! -e paused || { echo 'Mac worker paused' >&2; exit 1; }
+
+for project in nixos disk-explorer; do
+  echo "Checking $project"
+  api="repos/unixteletype/$project/commits"
+  rev=$(gh api "$api/main" --jq .sha)
+  [[ $rev =~ ^[0-9a-f]{40}$ ]]
+  states=$(gh api "$api/$rev/status" --jq '.statuses[] | [.context,.state] | join(" ")')
+  for target in aarch64-darwin x86_64-linux; do
+    echo "  $target $rev"
+    grep -Fxq "native/$target success" <<<"$states" || { echo 'GitHub success missing' >&2; exit 1; }
+    if [[ $target == aarch64-darwin ]]; then
+      test -d "$project/result"
+      status=$(cat "$project/status")
+      if [[ $project == disk-explorer ]]; then test "$(cat "$project/result/revision")" = "$rev"; fi
+    else
+      status=$("${relay[@]}" "cd ~/.local/state/native-ci/$project && test -d result && cat status")
+      if [[ $project == disk-explorer ]]; then
+        test "$("${relay[@]}" 'cat ~/.local/state/native-ci/disk-explorer/result/revision')" = "$rev"
+      fi
+    fi
+    [[ $status == "$rev success" ]] || { echo 'Worker status mismatched' >&2; exit 1; }
+  done
+  test "$(gh api "$api/main" --jq .sha)" = "$rev" || { echo 'main moved, retry' >&2; exit 1; }
+  echo "  passed"
+done
