@@ -9,6 +9,8 @@ in {
   '';
   maintain = pkgs.writeShellScript "maintain" ''
     export PATH="${bins}:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+    export VERIFY_SYNC=${../scripts/ci.py}
+    export PATH="${pkgs.python3}/bin:${pkgs.gh}/bin:$PATH"
     exec ${pkgs.bash}/bin/bash ${./maintain} "$@"
   '';
   cleanup = pkgs.writeShellScript "cleanup" ''

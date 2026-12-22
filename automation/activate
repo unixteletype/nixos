@@ -10,7 +10,7 @@ if [[ $1 == recover ]]; then
   [[ -f $state/pending ]] || exit 0
   read -r old rev < "$state/pending"
   echo "$rev" > "$state/failed"
-  action=test
+  action="test"
   if [[ $(readlink -f "$profile") != "$old" ]]; then
     action=switch
     nix-env --profile "$profile" --set "$old"

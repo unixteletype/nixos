@@ -19,7 +19,10 @@
       node = web;
       infrastructure = mkShell { packages = with pkgs; [ opentofu awscli2 sops age jq ]; };
     };
-    checks.toolchain = pkgs.runCommandCC "unix-toolchain" { nativeBuildInputs = tools; } ''
+    checks = pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      delivery-recovery = import ../tests/delivery.nix { inherit pkgs; };
+    } // {
+    toolchain = pkgs.runCommandCC "unix-toolchain" { nativeBuildInputs = tools; } ''
       echo 'int main(void) { return 0; }' > main.c
       cc main.c -o smoke
       ./smoke
@@ -30,5 +33,6 @@
       rustc --version
       touch "$out"
     '';
+    };
   };
 }
