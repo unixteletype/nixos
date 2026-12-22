@@ -12,6 +12,7 @@ pkgs.testers.runNixOSTest {
         if test -e /etc/trial; then
           touch /run/saw-trial
           touch /var/lib/nixos/delivery/paused
+          exit 1
         fi
       '')
     ];
