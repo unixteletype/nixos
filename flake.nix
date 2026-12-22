@@ -2,7 +2,7 @@
   description = "unix on Apple Silicon and x86_64 NixOS";
   inputs = {
     disk-explorer = {
-      url = "github:unixteletype/disk-explorer/43eeadf17e7d26eba773500681881905ddee863d";
+      url = "github:unixteletype/disk-explorer/e20136ce9e237b51554c70db739a6a9d2732c79b";
       inputs.home-manager.follows = "home-manager";
     };
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
