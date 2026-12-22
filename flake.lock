@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "bubblewrap-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1791980037,
+        "narHash": "sha256-sgIATYiBYbHaftA+ShIqfxS3OScz7VurjPciL2WB1oQ=",
+        "owner": "containers",
+        "repo": "bubblewrap",
+        "rev": "362936aea0d5c6e70f7af75d2d44b5a914cb4ba2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "containers",
+        "ref": "v0.13.1",
+        "repo": "bubblewrap",
+        "type": "github"
+      }
+    },
     "disk-explorer": {
       "inputs": {
         "flake-parts": "flake-parts",
@@ -183,6 +200,7 @@
     },
     "root": {
       "inputs": {
+        "bubblewrap-src": "bubblewrap-src",
         "disk-explorer": "disk-explorer",
         "flake-parts": "flake-parts_2",
         "home-manager": "home-manager",

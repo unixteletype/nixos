@@ -44,6 +44,23 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    # Track Bubblewrap stable releases independently of Nixpkgs.
+    flake = Path("flake.nix")
+    flake_text = flake.read_text()
+    pattern = r'github:containers/bubblewrap/(v[0-9]+\.[0-9]+\.[0-9]+)'
+    current = re.search(pattern, flake_text)
+    if current is None:
+        raise SystemExit("Bubblewrap stable input not found")
+    with urlopen("https://api.github.com/repos/containers/bubblewrap/releases/latest", timeout=30) as response:
+        release = json.load(response)
+    tag = release["tag_name"]
+    if release["prerelease"] or release["draft"] or not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+        raise SystemExit("Unexpected Bubblewrap stable release")
+    if tuple(map(int, tag[1:].split("."))) < tuple(map(int, current[1][1:].split("."))):
+        raise SystemExit("Refusing Bubblewrap downgrade")
+    print(f"containers/bubblewrap {current[1]} -> {tag}")
+    if not args.check and tag != current[1]:
+        flake.write_text(re.sub(pattern, "github:containers/bubblewrap/" + tag, flake_text))
     pending = {}
     for path in sorted(Path("modules").glob("*-linux.json")):
         pin = json.loads(path.read_text())

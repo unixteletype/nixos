@@ -1,4 +1,4 @@
-{ pkgs, ... }: let
+{ pkgs, inputs, ... }: let
   pin = builtins.fromJSON (builtins.readFile ./codex-linux.json);
   codexUpstream = pkgs.stdenvNoCC.mkDerivation {
     pname = "codex";
@@ -25,6 +25,12 @@
     meta.platforms = [ "x86_64-linux" ];
     meta.mainProgram = "codex";
   };
+  bubblewrapUpstream = pkgs.bubblewrap.overrideAttrs (_: {
+    src = inputs.bubblewrap-src;
+    version = builtins.substring 1 100
+      (builtins.fromJSON (builtins.readFile ../flake.lock))
+        .nodes.bubblewrap-src.original.ref;
+  });
 in {
   environment.systemPackages = with pkgs; [
     vim
@@ -41,7 +47,7 @@ in {
     alsa-utils
     codexUpstream
     ripgrep
-    bubblewrap
+    bubblewrapUpstream
     easyeffects
     pavucontrol
   ];
