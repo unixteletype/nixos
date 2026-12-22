@@ -1,5 +1,10 @@
 { pkgs, ... }:
-let jobs = import ./jobs.nix { inherit pkgs; };
+let
+  jobs = import ./jobs.nix { inherit pkgs; };
+  fiveMinuteTimer = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnStartupSec = "1min"; OnUnitInactiveSec = "5min"; };
+  };
 in {
   systemd.user.services.native-ci = {
     unitConfig.ConditionUser = "unix";
@@ -10,18 +15,12 @@ in {
       Nice = 10;
     };
   };
-  systemd.user.timers.native-ci = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = { OnStartupSec = "1min"; OnUnitInactiveSec = "5min"; };
-  };
+  systemd.user.timers.native-ci = fiveMinuteTimer;
   systemd.user.services.nixos-sync = {
     unitConfig.ConditionUser = "unix";
     serviceConfig = { Type = "oneshot"; ExecStart = "${jobs.maintain} sync"; };
   };
-  systemd.user.timers.nixos-sync = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = { OnStartupSec = "1min"; OnUnitInactiveSec = "5min"; };
-  };
+  systemd.user.timers.nixos-sync = fiveMinuteTimer;
   # Check stable releases without modifying the checkout or activating a build.
   systemd.user.services.nixos-upstream = {
     unitConfig.ConditionUser = "unix";

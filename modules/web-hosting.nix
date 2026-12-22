@@ -1,4 +1,12 @@
 { pkgs, ... }:
+let
+  listen = [{ addr = "127.0.0.1"; port = 8080; }];
+  site = domain: {
+    inherit listen;
+    serverAliases = [ "www.${domain}" ];
+    root = "/srv/www/${domain}";
+  };
+in
 {
   # Web traffic enters through the outbound tunnel only.
   services.nginx = {
@@ -8,19 +16,11 @@
     virtualHosts = {
       "localhost" = {
         default = true;
-        listen = [{ addr = "127.0.0.1"; port = 8080; }];
+        inherit listen;
         locations."/".return = "404";
       };
-      "drummemory.com" = {
-        serverAliases = [ "www.drummemory.com" ];
-        listen = [{ addr = "127.0.0.1"; port = 8080; }];
-        root = "/srv/www/drummemory.com";
-      };
-      "unixteletype.xyz" = {
-        serverAliases = [ "www.unixteletype.xyz" ];
-        listen = [{ addr = "127.0.0.1"; port = 8080; }];
-        root = "/srv/www/unixteletype.xyz";
-      };
+      "drummemory.com" = site "drummemory.com";
+      "unixteletype.xyz" = site "unixteletype.xyz";
     };
   };
   environment.persistence."/persist".directories = [
