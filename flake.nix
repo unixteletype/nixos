@@ -6,7 +6,7 @@
       flake = false;
     };
     disk-explorer = {
-      url = "github:unixteletype/disk-explorer/7fff8099d5566b5e808f3b35388601c701ab28b2";
+      url = "github:unixteletype/disk-explorer/20f6bf2cd309386447385cc9aca799d34bdcfac9";
       inputs.home-manager.follows = "home-manager";
     };
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
