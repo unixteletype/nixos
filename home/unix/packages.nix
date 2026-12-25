@@ -4,7 +4,7 @@
   home.packages = with pkgs; [
     btop fastfetch fd gh jq lynx neovim ripgrep shellcheck tmux tokei tree w3m wget
     automake cmake go graphviz imagemagick meson pandoc sbcl zig
-    fzf opentofu sops age zsh uv opencode ffmpeg-full
+    fzf opentofu sops age zsh uv ffmpeg-full
     # Core utilities
     git
     coreutils

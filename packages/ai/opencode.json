@@ -1,0 +1,41 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "local": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Local MLX",
+      "options": {
+        "baseURL": "http://127.0.0.1:14000/v1",
+        "apiKey": "{file:~/.config/litellm/master.key}"
+      },
+      "models": {
+        "qwen": {
+          "name": "Qwen3.5 4B"
+        }
+      }
+    }
+  },
+  "enabled_providers": [
+    "local"
+  ],
+  "model": "local/qwen",
+  "autoupdate": false,
+  "share": "disabled",
+  "permission": "ask",
+  "default_agent": "local-code",
+  "agent": {
+    "local-code": {
+      "mode": "primary",
+      "description": "Local coding assistant",
+      "prompt": "Answer briefly. Read only relevant files. Ask before changing files.",
+      "steps": 5,
+      "permission": {
+        "*": "deny",
+        "read": "ask",
+        "edit": "ask",
+        "glob": "ask",
+        "grep": "ask"
+      }
+    }
+  }
+}
