@@ -14,7 +14,7 @@
           useUserPackages = true;
           users.unix = {
             services.disk-explorer.enable = true;
-            imports = [ ../home/unix ../home/mac-python.nix ];
+            imports = [ ../home/unix ../home/mac-python.nix ../home/mac-cli.nix ];
             home.homeDirectory = "/Users/unix";
             home.stateVersion = "26.11";
           };
