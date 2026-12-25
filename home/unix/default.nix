@@ -1,5 +1,5 @@
 { pkgs, ... }: {
-  imports = [ ./packages.nix ];
+  imports = [ ./packages.nix ./zsh.nix ];
   home.username = "unix";
   home.packages = [
     (pkgs.writeShellScriptBin "rebuild" ''

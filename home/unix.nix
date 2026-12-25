@@ -9,5 +9,5 @@
 
   programs.home-manager.enable = true;
 
-  home.packages = [ pkgs.python314 ];
+  home.packages = [ (pkgs.python314.withPackages (ps: [ ps.pip ])) ];
 }

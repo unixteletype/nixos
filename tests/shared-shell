@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Exercise a candidate Home Manager generation without activating it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+case "$(uname -s)" in
+  Darwin) host=darwinConfigurations.unix-677 ;;
+  Linux) host=nixosConfigurations.nixos ;;
+  *) exit 2 ;;
+esac
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+hm="$host.config.home-manager.users.unix"
+nix build --no-write-lock-file ".#$hm.home-files" -o "$work/files"
+nix build --no-write-lock-file ".#$hm.home.path" -o "$work/profile"
+# Substitute only the profile mount point. Never source real user dotfiles.
+for file in .zshrc .zshenv .zprofile; do
+  sed "s|/etc/profiles/per-user/unix/bin|$work/profile/bin|g" "$work/files/$file" > "$work/$file"
+done
+mkdir "$work/shadow"
+for cmd in python3 git uv pip3 opencode ffmpeg; do
+  ln -s "$(type -P false)" "$work/shadow/$cmd"
+done
+export ZDOTDIR="$work" HOME="$work" EXPECTED="$work/profile/bin"
+unset IN_NIX_SHELL VIRTUAL_ENV CONDA_PREFIX
+export PATH="$work/shadow:$PATH"
+"$EXPECTED/zsh" -ic '
+  set -e
+  for cmd in python3 git uv pip3 opencode ffmpeg; do
+    [[ $(whence -p "$cmd") == "$EXPECTED/$cmd" ]] || exit 1
+  done
+  [[ $(pip3 --version) == $(python3 -m pip --version) ]] || exit 1
+  print -r -- .#python
+'
+IN_NIX_SHELL=impure "$EXPECTED/zsh" -ic '[[ $(whence -p python3) == "$HOME/shadow/python3" ]]'
+VIRTUAL_ENV="$work" "$EXPECTED/zsh" -ic '[[ $(whence -p python3) == "$HOME/shadow/python3" ]]'
