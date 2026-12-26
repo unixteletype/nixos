@@ -2,7 +2,7 @@
   "$schema": "https://opencode.ai/config.json",
   "provider": {
     "local": {
-      "npm": "@ai-sdk/openai-compatible",
+      "npm": "@ai-sdk/openai",
       "name": "Local MLX",
       "options": {
         "baseURL": "http://127.0.0.1:14000/v1",
@@ -10,7 +10,8 @@
       },
       "models": {
         "qwen": {
-          "name": "Qwen3.5 4B"
+          "name": "Qwen3.5 4B",
+          "limit": {"context": 16384, "output": 2048}
         }
       }
     }
