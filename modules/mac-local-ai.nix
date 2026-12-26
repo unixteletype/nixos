@@ -23,6 +23,7 @@ let
     exec "${mlx}/bin/mlx_lm.server" \
       --model "${ai.qwen}" \
       --host 127.0.0.1 \
+      --max-tokens 2048 \
       --port 18081 \
       --chat-template-args '{"enable_thinking":false}'
   '';
@@ -36,6 +37,7 @@ let
       echo "Missing local LiteLLM master key: $keyfile" >&2
       exit 1
     fi
+    export LITELLM_LOCAL_MODEL_COST_MAP=True
     export LITELLM_MASTER_KEY="$(${pkgs.coreutils}/bin/cat "$keyfile")"
     exec "${ai.core}/bin/litellm" \
       --config "${gatewayConfig}" \
