@@ -50,17 +50,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798345386,
-        "narHash": "sha256-Jbr2LO1zSw0eg6h2R+RcnPpQivnIWWO7ifTf0Z1s+Gk=",
+        "lastModified": 1798345787,
+        "narHash": "sha256-De7VJ8Bf5vqU5h3+1C0fvsJr/7PctxMvxQkR5K/iVog=",
         "owner": "unixteletype",
         "repo": "drummemory",
-        "rev": "67339ec06c056e93ff7678005e5c3c916bd8a1af",
+        "rev": "bc834d1f57d29c2323427e6182257c88dd6a68d3",
         "type": "github"
       },
       "original": {
         "owner": "unixteletype",
         "repo": "drummemory",
-        "rev": "67339ec06c056e93ff7678005e5c3c916bd8a1af",
+        "rev": "bc834d1f57d29c2323427e6182257c88dd6a68d3",
         "type": "github"
       }
     },
@@ -267,17 +267,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798345359,
-        "narHash": "sha256-u5Kulnx/s4JW9uBtnpHunaMdncps6GoeNyqz52IUdPI=",
+        "lastModified": 1798345783,
+        "narHash": "sha256-SeVnAJTeh1ea7EO3XMSJ31Kokz5PQfZlul5xPm0oXrA=",
         "owner": "unixteletype",
         "repo": "unixteletype",
-        "rev": "ce1cfc988b088b97088cc89c06c3bad43a7f4fb0",
+        "rev": "3a5f4c894f56c5a183677d510c95b807e3acae07",
         "type": "github"
       },
       "original": {
         "owner": "unixteletype",
         "repo": "unixteletype",
-        "rev": "ce1cfc988b088b97088cc89c06c3bad43a7f4fb0",
+        "rev": "3a5f4c894f56c5a183677d510c95b807e3acae07",
         "type": "github"
       }
     }
