@@ -40,6 +40,30 @@
         "type": "github"
       }
     },
+    "drummemory": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798337061,
+        "narHash": "sha256-1UwmQVX2ukWkuKPkImKhfLujLH+7AV8bsx53QauiLR8=",
+        "owner": "unixteletype",
+        "repo": "drummemory",
+        "rev": "af5a222522f2b51ebc74437884b356b324d0f8d2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "unixteletype",
+        "repo": "drummemory",
+        "rev": "af5a222522f2b51ebc74437884b356b324d0f8d2",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -202,6 +226,7 @@
       "inputs": {
         "bubblewrap-src": "bubblewrap-src",
         "disk-explorer": "disk-explorer",
+        "drummemory": "drummemory",
         "flake-parts": "flake-parts_2",
         "home-manager": "home-manager",
         "impermanence": "impermanence",

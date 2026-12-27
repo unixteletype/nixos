@@ -1,11 +1,6 @@
 { pkgs, inputs, ... }:
 let
   listen = [{ addr = "127.0.0.1"; port = 8080; }];
-  site = domain: {
-    inherit listen;
-    serverAliases = [ "www.${domain}" ];
-    root = "/srv/www/${domain}";
-  };
 in
 {
   # Web traffic enters through the outbound tunnel only.
@@ -19,7 +14,14 @@ in
         inherit listen;
         locations."/".return = "404";
       };
-      "drummemory.com" = site "drummemory.com";
+      "drummemory.com" = {
+        inherit listen;
+        locations."/".return = "301 https://www.drummemory.com$request_uri";
+      };
+      "www.drummemory.com" = {
+        inherit listen;
+        root = inputs.drummemory.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      };
       "unixteletype.xyz" = {
         inherit listen;
         locations."/".return = "301 https://www.unixteletype.xyz$request_uri";

@@ -21,6 +21,12 @@
     };
     checks = pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
       delivery-recovery = import ../tests/delivery.nix { inherit pkgs; };
+      drummemory-routing = import ../tests/website-routing.nix {
+        inherit pkgs;
+        domain = "drummemory.com";
+        vhosts = inputs.self.nixosConfigurations.nixos.config.services.nginx.virtualHosts;
+        website = inputs.drummemory.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      };
       website-routing = import ../tests/website-routing.nix {
         inherit pkgs;
         vhosts = inputs.self.nixosConfigurations.nixos.config.services.nginx.virtualHosts;
