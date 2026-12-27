@@ -6,12 +6,12 @@
       flake = false;
     };
     drummemory = {
-      url = "github:unixteletype/drummemory/2048052e25d3ebadb831889c77d9ca8fb3775244";
+      url = "github:unixteletype/drummemory/67339ec06c056e93ff7678005e5c3c916bd8a1af";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
     };
     unixteletype = {
-      url = "github:unixteletype/unixteletype/0445d102cdba52b4bd07f43b1b1d98ca3a1afa1b";
+      url = "github:unixteletype/unixteletype/ce1cfc988b088b97088cc89c06c3bad43a7f4fb0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
     };
