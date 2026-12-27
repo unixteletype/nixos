@@ -5,6 +5,11 @@
       url = "github:containers/bubblewrap/v0.13.1";
       flake = false;
     };
+    unixteletype = {
+      url = "github:unixteletype/unixteletype/97ee3468d31e74726fb19d7e7065c6358d1cc37a";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+    };
     disk-explorer = {
       url = "github:unixteletype/disk-explorer/20f6bf2cd309386447385cc9aca799d34bdcfac9";
       inputs.home-manager.follows = "home-manager";
