@@ -9,6 +9,13 @@ let
     curl --max-time 4 -fsS http://127.0.0.1:8008/health | grep -qx OK
     curl --max-time 4 -fsS http://127.0.0.1:15000/__heartbeat__ |
       jq -e '.status == "Ok" and .database == "Ok"' >/dev/null
+    for pair in unixteletype:unixteletype.xyz drummemory:drummemory.com; do
+      name="''${pair%%:*}"; domain="''${pair#*:}"
+      systemctl is-active --quiet "website-$name"
+      curl --max-time 4 -fsS -H "Host: www.$domain" http://127.0.0.1:8080/api/health |
+        jq -e --arg domain "$domain" '.status == "ok" and .site == $domain' >/dev/null
+      curl --max-time 4 -fsS -H "Host: www.$domain" http://127.0.0.1:8080/ >/dev/null
+    done
   '';
   tools = with pkgs; [ bash coreutils systemd gnugrep util-linux git curl jq config.nix.package ];
   runner = pkgs.writeShellScriptBin "deliver-nixos" ''

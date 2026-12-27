@@ -24,7 +24,8 @@ mac = system == "aarch64-darwin"
 ssh = ["ssh", "-oBatchMode=yes", "-oConnectTimeout=8", "-oStrictHostKeyChecking=yes",
        "-i", str(Path.home()/".ssh/nixos"), "nixos"]
 # Only owner-reviewed main branches belong here. Private repos arrive over SSH.
-projects = {"disk-explorer": "private", "nixos": "public"}
+projects = {"disk-explorer": "private", "nixos": "public",
+            "unixteletype": "public", "drummemory": "public"}
 
 registry = root/"projects"
 if registry.exists():
@@ -33,7 +34,8 @@ if registry.exists():
             continue
         name, visibility = line.split()
         if (not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", name)
-                or visibility not in ("private", "public") or name in projects):
+                or visibility not in ("private", "public")
+                or (name in projects and projects[name] != visibility)):
             sys.exit("Invalid native CI project")
         projects[name] = visibility
 

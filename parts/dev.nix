@@ -1,10 +1,19 @@
 { inputs, ... }: {
-  perSystem = { pkgs, ... }: let
+  perSystem = { pkgs, config, ... }: let
     inherit (pkgs) mkShell;
     web = mkShell { packages = with pkgs; [ nodejs pnpm yarn bun ]; };
     tools = with pkgs; [ git gnumake python314 nodejs cargo rustc ];
   in {
     packages.native-ci = (import ../automation/jobs.nix { inherit pkgs; }).nativeCI;
+    packages.website-promote = (import ../automation/jobs.nix { inherit pkgs; }).websitePromote;
+    packages.website-promote-agent = pkgs.writeText "org.nixos.website-promote.plist"
+      (pkgs.lib.generators.toPlist { escape = true; } {
+        Label = "org.nixos.website-promote";
+        ProgramArguments = [ (toString config.packages.website-promote) ];
+        StartInterval = 300;
+        RunAtLoad = true;
+        ProcessType = "Background";
+      });
     packages.nh = pkgs.nh;
     formatter = pkgs.nixfmt;
     devShells = {
@@ -33,6 +42,15 @@
         website = inputs.unixteletype.packages.${pkgs.stdenv.hostPlatform.system}.default;
       };
     } // {
+      website-promotion = pkgs.runCommand "website-promotion-test" {
+        nativeBuildInputs = [ pkgs.python3 ];
+      } ''
+        mkdir -p automation tests
+        cp ${../automation/website_promote.py} automation/website_promote.py
+        cp ${../tests/test_website_promote.py} tests/test_website_promote.py
+        python3 -m unittest discover -s tests -p test_website_promote.py
+        touch "$out"
+      '';
     toolchain = pkgs.runCommandCC "unix-toolchain" { nativeBuildInputs = tools; } ''
       echo 'int main(void) { return 0; }' > main.c
       cc main.c -o smoke

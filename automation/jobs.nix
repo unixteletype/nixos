@@ -7,6 +7,11 @@ in {
     [ "$(id -un)" = unix ] || exit 0
     exec ${pkgs.python3}/bin/python3 ${./native-ci.py}
   '';
+  websitePromote = pkgs.writeShellScript "website-promote" ''
+    export PATH="${bins}:${pkgs.gh}/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+    [ "$(id -un)" = unix ] || exit 0
+    exec ${pkgs.python3}/bin/python3 ${./website_promote.py}
+  '';
   maintain = pkgs.writeShellScript "maintain" ''
     export PATH="${bins}:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/usr/bin:/bin"
     export VERIFY_SYNC=${../scripts/ci.py}
