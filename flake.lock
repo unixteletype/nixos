@@ -208,7 +208,8 @@
         "musnix": "musnix",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs_2",
-        "sops-nix": "sops-nix"
+        "sops-nix": "sops-nix",
+        "unixteletype": "unixteletype"
       }
     },
     "sops-nix": {
@@ -228,6 +229,30 @@
       "original": {
         "owner": "Mic92",
         "repo": "sops-nix",
+        "type": "github"
+      }
+    },
+    "unixteletype": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798335866,
+        "narHash": "sha256-bG74QAhygQDHmFOcGSY66CniaFSrkHcGEq/B0rmEQUM=",
+        "owner": "unixteletype",
+        "repo": "unixteletype",
+        "rev": "97ee3468d31e74726fb19d7e7065c6358d1cc37a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "unixteletype",
+        "repo": "unixteletype",
+        "rev": "97ee3468d31e74726fb19d7e7065c6358d1cc37a",
         "type": "github"
       }
     }

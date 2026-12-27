@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 let
   listen = [{ addr = "127.0.0.1"; port = 8080; }];
   site = domain: {
@@ -20,7 +20,14 @@ in
         locations."/".return = "404";
       };
       "drummemory.com" = site "drummemory.com";
-      "unixteletype.xyz" = site "unixteletype.xyz";
+      "unixteletype.xyz" = {
+        inherit listen;
+        locations."/".return = "301 https://www.unixteletype.xyz$request_uri";
+      };
+      "www.unixteletype.xyz" = {
+        inherit listen;
+        root = inputs.unixteletype.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      };
     };
   };
   environment.persistence."/persist".directories = [

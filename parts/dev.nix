@@ -1,4 +1,4 @@
-{ ... }: {
+{ inputs, ... }: {
   perSystem = { pkgs, ... }: let
     inherit (pkgs) mkShell;
     web = mkShell { packages = with pkgs; [ nodejs pnpm yarn bun ]; };
@@ -21,6 +21,11 @@
     };
     checks = pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
       delivery-recovery = import ../tests/delivery.nix { inherit pkgs; };
+      website-routing = import ../tests/website-routing.nix {
+        inherit pkgs;
+        vhosts = inputs.self.nixosConfigurations.nixos.config.services.nginx.virtualHosts;
+        website = inputs.unixteletype.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      };
     } // {
     toolchain = pkgs.runCommandCC "unix-toolchain" { nativeBuildInputs = tools; } ''
       echo 'int main(void) { return 0; }' > main.c
