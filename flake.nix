@@ -11,7 +11,7 @@
       inputs.flake-parts.follows = "flake-parts";
     };
     unixteletype = {
-      url = "github:unixteletype/unixteletype/1031fd32406b8089b6367bd9df0049569ed817fb";
+      url = "github:unixteletype/unixteletype/404e78803b01f0f4e07f60d173df951bcce12007";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
     };
