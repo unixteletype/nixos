@@ -66,7 +66,9 @@ let
     name: site:
     let
       inherit (site) domain;
-      log = "access_log syslog:server=unix:/dev/log,tag=web-${name} website;";
+      log = "access_log syslog:server=unix:/dev/log,tag=web_${
+        lib.replaceStrings [ "-" ] [ "_" ] name
+      } website;";
     in
     {
       ${domain} = {
@@ -105,7 +107,7 @@ in
     recommendedOptimisation = true;
     recommendedGzipSettings = true;
     # Do not log IPs, query strings, headers or URL paths.
-    appendHttpConfig = ''
+    commonHttpConfig = ''
       log_format website '$status $request_time $body_bytes_sent';
     '';
     virtualHosts = lib.foldl' (acc: item: acc // item) {
