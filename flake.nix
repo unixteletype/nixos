@@ -7,13 +7,9 @@
     };
     drummemory = {
       url = "github:unixteletype/drummemory/bc834d1f57d29c2323427e6182257c88dd6a68d3";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
     };
     unixteletype = {
       url = "github:unixteletype/unixteletype/2979aa6b50b1d744a047ef040c138c555cfcfe09";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
     };
     disk-explorer = {
       url = "github:unixteletype/disk-explorer/20f6bf2cd309386447385cc9aca799d34bdcfac9";
@@ -40,6 +36,6 @@
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [ "aarch64-darwin" "x86_64-linux" ];
       flake.templates.app = { path = ./templates/app; description = "Nix application for native CI"; };
-      imports = [ ./parts/darwin.nix ./parts/nixos.nix ./parts/dev.nix ./parts/ai.nix ];
+      imports = [ flake-parts.flakeModules.modules ./parts/websites.nix ./parts/darwin.nix ./parts/nixos.nix ./parts/dev.nix ./parts/ai.nix ];
     };
 }

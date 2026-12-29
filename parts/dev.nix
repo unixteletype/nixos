@@ -1,8 +1,8 @@
-{ inputs, ... }: {
+{ ... }: {
   perSystem = { pkgs, config, ... }: let
     inherit (pkgs) mkShell;
-    web = mkShell { packages = with pkgs; [ nodejs pnpm yarn bun ]; };
-    tools = with pkgs; [ git gnumake python314 nodejs cargo rustc ];
+    web = mkShell { packages = with pkgs; [ nodejs_24 ]; };
+    tools = with pkgs; [ git gnumake python314 nodejs_24 cargo rustc ];
   in {
     packages.native-ci = (import ../automation/jobs.nix { inherit pkgs; }).nativeCI;
     packages.website-promote = (import ../automation/jobs.nix { inherit pkgs; }).websitePromote;
@@ -30,17 +30,6 @@
     };
     checks = pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
       delivery-recovery = import ../tests/delivery.nix { inherit pkgs; };
-      drummemory-routing = import ../tests/website-routing.nix {
-        inherit pkgs;
-        domain = "drummemory.com";
-        vhosts = inputs.self.nixosConfigurations.nixos.config.services.nginx.virtualHosts;
-        website = inputs.drummemory.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      };
-      website-routing = import ../tests/website-routing.nix {
-        inherit pkgs;
-        vhosts = inputs.self.nixosConfigurations.nixos.config.services.nginx.virtualHosts;
-        website = inputs.unixteletype.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      };
     } // {
       website-promotion = pkgs.runCommand "website-promotion-test" {
         nativeBuildInputs = [ pkgs.python3 ];

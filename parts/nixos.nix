@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, config, ... }:
 
 {
   flake.nixosConfigurations.nixos =
@@ -9,6 +9,7 @@
 
       modules = [
         ../configuration.nix
+        config.flake.modules.nixos.websites
         ./interactive.nix
         ../automation/linux.nix
         ../automation/delivery.nix
