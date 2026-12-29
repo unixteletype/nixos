@@ -70,7 +70,6 @@ in
         ];
         nativeBuildInputs = [
           pkgs.makeWrapper
-          pkgs.jq
         ];
         NEXT_TELEMETRY_DISABLED = "1";
         SITE_BUILD_ID = builtins.head (lib.splitString "-" (baseNameOf (toString src)));
@@ -89,8 +88,8 @@ in
           cp -R public "$out/lib/site/"
           cp node_modules/axe-core/axe.min.js "$testAssets/"
           test -z "$(find "$out" -name '.env*' -print -quit)"
+          node ${./standalone.mts} pack "$out/lib/site"
           makeWrapper ${lib.getExe nodejs} "$out/bin/site" \
-            --run 'cd "''${SITE_RUNTIME_DIR:-'"$out"'/lib/site}"' \
             --set NEXT_TELEMETRY_DISABLED 1 --set HOSTNAME 127.0.0.1 \
             --set-default PORT ${port} \
             ${
@@ -98,7 +97,7 @@ in
                 runtimeInputs pkgs != [ ]
               ) "--prefix PATH : ${lib.makeBinPath (runtimeInputs pkgs)}"
             } \
-            --add-flags server.js
+            --add-flags "${./standalone.mts} serve $out/lib/site"
           runHook postInstall
         '';
         meta.mainProgram = "site";
@@ -126,21 +125,10 @@ in
           ${command}
           touch "$out"
         '';
-      preview = pkgs.writeShellApplication {
-        name = "${name}-preview";
-        runtimeInputs = [ pkgs.coreutils ];
-        text = ''
-          export SITE_RUNTIME_DIR
-          SITE_RUNTIME_DIR=$(mktemp -d)
-          trap 'rm -rf "$SITE_RUNTIME_DIR"' EXIT
-          cp -R ${package}/lib/site/. "$SITE_RUNTIME_DIR/"
-          chmod -R u+w "$SITE_RUNTIME_DIR"
-          PORT="''${PORT:-${port}}" ${lib.getExe package}
-        '';
-      };
       app = drv: {
         type = "app";
         program = lib.getExe drv;
+        meta.description = "Run ${drv.name} for ${name}";
       };
     in
     {
@@ -163,8 +151,8 @@ in
       };
       devShells.default = pkgs.mkShellNoCC (environment // { packages = tools ++ [ pkgs.nixfmt ]; });
       apps = lib.genAttrs [ "dev" "lint" "typecheck" ] (cmd: app (script cmd)) // {
-        default = app preview;
-        preview = app preview;
+        default = app package;
+        preview = app package;
         test = app (
           pkgs.writeShellApplication {
             name = "${name}-test";
@@ -197,6 +185,7 @@ in
       }
       // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         browser = check "browser" ''
+          export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ pkgs.dejavu_fonts ]; }}
           export HOME="$TMPDIR" PLAYWRIGHT_BROWSERS_PATH=${pkgs.playwright-driver.browsers}
           ${runtime (pkgs.python3.withPackages (p: [
             p.playwright
