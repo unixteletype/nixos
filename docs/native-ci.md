@@ -13,7 +13,7 @@ The Mac no longer runs scheduled sync, lock proposals, CI or promotion. Cleanup 
 ## Private Forgejo
 
 After the [Hydra pilot](hydra.md) is provisioned, set engineering.forgejo.enable = true
-on the Victus. Confirm /persist/var/lib/forgejo is mounted at /var/lib/forgejo.
+on the Victus. On first activation, prepare the empty Forgejo directory tree on persistent storage before mounting it over the tmpfiles directories. Confirm /persist/var/lib/forgejo is mounted at /var/lib/forgejo.
 Use port forwarding from a workstation with ssh -N -L 3010:127.0.0.1:3010 nixos.
 Open http://127.0.0.1:3010. Create the first administrator using the local Forgejo
 admin CLI. Registration and Git over SSH are disabled. Back up the state before upgrades.

@@ -48,7 +48,7 @@ in
           uuid = cfg.runnerUUID;
         };
       };
-      secrets.server.connections.local.token_url = "/run/secrets/forgejo-runner";
+      secrets.server.connections.local.token_url = "/persist/private/engineering/forgejo-runner";
       hostPackages = with pkgs; [
         bash
         coreutils

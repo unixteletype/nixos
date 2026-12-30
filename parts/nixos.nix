@@ -24,7 +24,10 @@
 
       ({ config, lib, ... }: {
         engineering = {
-          forgejo.enable = true;
+          forgejo = {
+            enable = true;
+            runnerUUID = "e90c3661-16e0-4dfc-97de-ef7b2966b9ae";
+          };
           hydra = {
             enable = true;
             credentialDirectory = "/persist/private/engineering";
