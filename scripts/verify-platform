@@ -43,7 +43,7 @@ for site in plan["websiteRegistry"]:
                       f"{flake}#packages.{system}.default.outPath")
     if standalone != path:
         sys.exit("Standalone output mismatch for " + site)
-    info = json.loads(read("nix", "path-info", "--json", "--closure-size", path))[path]
+    info = json.loads(read("nix", "path-info", "--json", "--json-format", "1", "--closure-size", path))[path]
     artifacts[site] = {"commit": sha, "path": path, "narHash": info["narHash"],
                        "closureBytes": info["closureSize"], "deriver": info["deriver"]}
 if read("git", "status", "--porcelain") or read("git", "rev-parse", "HEAD") != revision:
