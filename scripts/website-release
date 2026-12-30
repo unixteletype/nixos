@@ -27,7 +27,7 @@ if args.rollback:
 else:
     rev = promotion.main_rev(repo)
     if not promotion.ready(name, rev):
-        sys.exit("Waiting for both trusted native checks")
+        sys.exit("Waiting for the trusted Linux check")
     if promotion.api(f"repos/{repo}/compare/{old}...{rev}")["status"] != "ahead":
         sys.exit("Expected a fast-forward release")
 if old == rev:
