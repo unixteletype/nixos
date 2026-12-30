@@ -1,6 +1,10 @@
 { inputs, config, ... }:
 
 {
+  flake.nixosConfigurations.nixos-fortnite = config.flake.nixosConfigurations.nixos.extendModules {
+    modules = [ ./fortnite.nix ];
+  };
+
   flake.nixosConfigurations.nixos = inputs.nixpkgs.lib.nixosSystem {
     system = "x86_64-linux";
 
