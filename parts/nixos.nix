@@ -10,6 +10,7 @@
       modules = [
         ../configuration.nix
         config.flake.modules.nixos.websites
+        config.flake.modules.nixos.hydra
         ./interactive.nix
         ../automation/linux.nix
         ../automation/delivery.nix
