@@ -1,8 +1,9 @@
-{ inputs, ... }: {
+{ inputs, config, ... }: {
   flake.darwinConfigurations.unix-677 = inputs.nix-darwin.lib.darwinSystem {
     specialArgs = { inherit inputs; };
     modules = [
-        ./interactive.nix
+      ./interactive.nix
+      config.flake.modules.darwin.hydraBuilder
       ../darwin.nix
       ../modules/mac-local-ai.nix
       ../automation/mac.nix
