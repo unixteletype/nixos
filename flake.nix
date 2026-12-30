@@ -9,7 +9,7 @@
       url = "github:unixteletype/drummemory/bc834d1f57d29c2323427e6182257c88dd6a68d3";
     };
     unixteletype = {
-      url = "github:unixteletype/unixteletype/2979aa6b50b1d744a047ef040c138c555cfcfe09";
+      url = "github:unixteletype/unixteletype/417f2f5f78c7f98845c9e4335b6703c14335d5cf";
     };
     disk-explorer = {
       url = "github:unixteletype/disk-explorer/20f6bf2cd309386447385cc9aca799d34bdcfac9";

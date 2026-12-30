@@ -294,6 +294,23 @@
         "type": "github"
       }
     },
+    "platform": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798586579,
+        "narHash": "sha256-1NoXBVjzR08h1CpugS4Fk2TC92lhAY4qozNM/jBAy9E=",
+        "owner": "unixteletype",
+        "repo": "nixos",
+        "rev": "f6e07235eb39afaceb3f8d212e3318c05f121566",
+        "type": "github"
+      },
+      "original": {
+        "owner": "unixteletype",
+        "repo": "nixos",
+        "rev": "f6e07235eb39afaceb3f8d212e3318c05f121566",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "bubblewrap-src": "bubblewrap-src",
@@ -332,20 +349,21 @@
     "unixteletype": {
       "inputs": {
         "flake-parts": "flake-parts_4",
-        "nixpkgs": "nixpkgs_4"
+        "nixpkgs": "nixpkgs_4",
+        "platform": "platform"
       },
       "locked": {
-        "lastModified": 1798491240,
-        "narHash": "sha256-gGy8Ug2IAc4iaMflmHcWQJer0Q8MS+4d3DnVfXW7mxs=",
+        "lastModified": 1798631414,
+        "narHash": "sha256-l2/d71C/HCe4aqKPNdgWGK75kqJLqRLK0Dc2muDZ1Lc=",
         "owner": "unixteletype",
         "repo": "unixteletype",
-        "rev": "2979aa6b50b1d744a047ef040c138c555cfcfe09",
+        "rev": "417f2f5f78c7f98845c9e4335b6703c14335d5cf",
         "type": "github"
       },
       "original": {
         "owner": "unixteletype",
         "repo": "unixteletype",
-        "rev": "2979aa6b50b1d744a047ef040c138c555cfcfe09",
+        "rev": "417f2f5f78c7f98845c9e4335b6703c14335d5cf",
         "type": "github"
       }
     }
