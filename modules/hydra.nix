@@ -88,18 +88,21 @@ in
       # Only the notifier can read the status-only GitHub credential.
       hydra-notify = lib.mkIf cfg.githubStatus {
         serviceConfig.LoadCredential = [ "authorization:${secret "github"}" ];
-        environment.HYDRA_CONFIG = lib.mkForce (
-          toString (
-            pkgs.writeText "notify.conf" ''
-              ${hydra.extraConfig}
-              <githubstatus>
-                jobs = .*
-                excludeBuildFromContext = 1
-                authorization = file:${credential "hydra-notify" "authorization"}
-              </githubstatus>
-            ''
-          )
-        );
+        environment.HYDRA_CONFIG = lib.mkForce "/run/hydra-status/hydra.conf";
+        serviceConfig.RuntimeDirectory = "hydra-status";
+        preStart = ''
+          umask 077
+          token=$(<"$CREDENTIALS_DIRECTORY/authorization")
+          [[ "$token" =~ ^[a-zA-Z0-9_]+$ ]] || exit 1
+          {
+            ${pkgs.coreutils}/bin/cat /var/lib/hydra/hydra.conf
+            echo '<githubstatus>'
+            echo 'jobs = .*'
+            echo 'excludeBuildFromContext = 1'
+            printf 'authorization = Bearer %s\n' "$token"
+            echo '</githubstatus>'
+          } > "$HYDRA_CONFIG"
+        '';
       };
       hydra-projects = {
         description = "Configure trusted Hydra main jobsets";

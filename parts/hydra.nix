@@ -10,6 +10,7 @@ in
 {
   imports = [ ../platform/jobs.nix ];
   flake.modules.nixos.hydra = module;
+  flake.nixosModules.hydra = config.flake.modules.nixos.hydra;
   perSystem = { pkgs, system, ... }: {
     checks = {
       host =
@@ -19,7 +20,7 @@ in
           inputs.self.darwinConfigurations.unix-677.system;
     }
     // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-      hydra-pilot = import ../tests/hydra.nix { inherit pkgs module; };
+      hydra = import ../tests/hydra.nix { inherit pkgs module; };
     };
   };
 }
