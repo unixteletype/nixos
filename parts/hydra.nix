@@ -8,7 +8,10 @@ let
   module = import ../modules/hydra.nix { sites = config.flake.lib.websiteRegistry; };
 in
 {
-  imports = [ ../platform/jobs.nix ];
+  imports = [
+    ../platform/jobs.nix
+    ./mac-builder.nix
+  ];
   flake.modules.nixos.hydra = module;
   flake.nixosModules.hydra = config.flake.modules.nixos.hydra;
   perSystem = { pkgs, system, ... }: {
