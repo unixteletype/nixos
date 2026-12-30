@@ -1,5 +1,6 @@
 """Pull trusted main only. No GitHub runner, shell hooks, activation or secrets in logs."""
 import fcntl
+import json
 import os
 import platform
 import re
@@ -24,8 +25,9 @@ mac = system == "aarch64-darwin"
 ssh = ["ssh", "-oBatchMode=yes", "-oConnectTimeout=8", "-oStrictHostKeyChecking=yes",
        "-i", str(Path.home()/".ssh/nixos"), "nixos"]
 # Only owner-reviewed main branches belong here. Private repos arrive over SSH.
-projects = {"disk-explorer": "private", "nixos": "public",
-            "unixteletype": "public", "drummemory": "public"}
+projects = {"disk-explorer": "private", "nixos": "public"}
+sites = Path(os.environ.get("WEBSITE_REGISTRY", Path(__file__).resolve().parents[1]/"platform/sites.json"))
+projects.update(dict.fromkeys(json.loads(sites.read_text()), "public"))
 
 registry = root/"projects"
 if registry.exists():

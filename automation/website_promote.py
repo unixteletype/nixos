@@ -10,7 +10,8 @@ import tempfile
 
 OWNER = "unixteletype"
 INFRA = OWNER + "/nixos"
-SITES = ("unixteletype", "drummemory")
+REGISTRY = Path(os.environ.get("WEBSITE_REGISTRY", Path(__file__).resolve().parents[1]/"platform/sites.json"))
+SITES = json.loads(REGISTRY.read_text())
 TARGETS = ("aarch64-darwin", "x86_64-linux")
 SHA = re.compile(r"[0-9a-f]{40}")
 URL = "https://github.com/" + INFRA + ".git"
@@ -26,6 +27,24 @@ def approved(result, revision):
     return all(states.get("native/"+t, {}).get("state") == "success"
                and (states["native/"+t].get("creator") or {}).get("login") == OWNER
                for t in TARGETS)
+
+
+def automatic(name, current):
+    # A pending policy update must never grant broader rights to an old agent.
+    return all(registry.get(name, {}).get("profile") == "experimental"
+               for registry in (SITES, current))
+
+
+def verify_artifacts(ref, changes):
+    for name, revision in changes.items():
+        for system in TARGETS:
+            def output(flake, package):
+                return read("nix", "eval", "--no-update-lock-file", "--raw",
+                            f"{flake}#packages.{system}.{package}.outPath")
+            standalone = output(f"github:{OWNER}/{name}/{revision}", "default")
+            if standalone != output(ref, name + "-website"):
+                raise ValueError(f"artifact mismatch for {name} on {system}")
+            print(name, revision, system, standalone, flush=True)
 
 
 def pattern(name):
@@ -128,7 +147,10 @@ def promote():
         source = flake.read_text()
         pins = revisions(source)
         changes = {}
+        current = json.loads((path / "platform/sites.json").read_text())
         for name, old in pins.items():
+            if not automatic(name, current):
+                continue
             repo = OWNER+"/"+name
             tip = main_rev(repo)
             if tip == old or not ready(name,tip):
@@ -137,6 +159,7 @@ def promote():
             if comparison.get("status") != "ahead" or comparison.get("behind_by") != 0:
                 raise ValueError("non-fast-forward website history")
             changes[name] = tip
+            break
         if not changes:
             print("No new tested website revisions", flush=True)
             return
@@ -145,6 +168,7 @@ def promote():
         flake.write_text(rewrite_pins(source,changes))
         run("nix","flake","update",*changes,cwd=path)
         validate_lock(before,json.loads(lock.read_text()),changes)
+        verify_artifacts(str(path), changes)
         git("add","flake.nix","flake.lock")
         if git("diff","--cached","--name-only").splitlines() != ["flake.lock","flake.nix"]:
             raise ValueError("unexpected staged paths")
@@ -179,6 +203,7 @@ def promote():
             run("gh","pr","create","--repo",INFRA,"--base","main","--head",branch,
                 "--title",title,"--body",body)
         ref = "github:"+INFRA+"/"+rev
+        verify_artifacts(ref, changes)
         status = commit_status(INFRA, rev)
         for target in TARGETS:
             current = next((s for s in status.get("statuses",[]) if s["context"]=="native/"+target),{})

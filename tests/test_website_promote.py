@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "automation"))
-from website_promote import approved, rewrite_pins, validate_lock
+from website_promote import automatic, SITES, verify_artifacts, approved, rewrite_pins, validate_lock
 
 OLD = "a" * 40
 NEW = "b" * 40
@@ -22,6 +22,19 @@ def status(state="success", login="unixteletype", rev=NEW):
             for target in ("aarch64-darwin", "x86_64-linux")]}
 
 class Promotion(unittest.TestCase):
+    def test_policy_changes_fail_closed(self):
+        for name, site in SITES.items():
+            self.assertEqual(automatic(name, SITES), site["profile"] == "experimental")
+            self.assertFalse(automatic(name, {}))
+            self.assertFalse(automatic(name, {name: {"profile": "production"}}))
+        self.assertFalse(automatic("drummemory", {"drummemory": {"profile": "experimental"}}))
+
+    def test_artifact_drift(self):
+        from unittest.mock import patch
+        with patch("website_promote.read", side_effect=["a","a","b","c"]):
+            with self.assertRaisesRegex(ValueError, "artifact mismatch"):
+                verify_artifacts(".", {"unixteletype": NEW})
+
     def test_exact_trusted_checks(self):
         self.assertTrue(approved(status(), NEW))
         for bad in [status("pending"), status("failure"), status(login="someone"), status(rev=OLD)]:
