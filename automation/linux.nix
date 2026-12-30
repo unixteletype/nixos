@@ -16,6 +16,19 @@ in {
     };
   };
   systemd.user.timers.native-ci = fiveMinuteTimer;
+  systemd.user.services.website-promote = {
+    unitConfig = {
+      ConditionUser = "unix";
+      ConditionPathExists = "%h/.local/state/website-promotion/enabled";
+    };
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = toString jobs.websitePromote;
+      TimeoutStartSec = "2h";
+      Nice = 10;
+    };
+  };
+  systemd.user.timers.website-promote = fiveMinuteTimer;
   systemd.user.services.nixos-sync = {
     unitConfig.ConditionUser = "unix";
     serviceConfig = { Type = "oneshot"; ExecStart = "${jobs.maintain} sync"; };

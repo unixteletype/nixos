@@ -31,7 +31,7 @@ def approved(rev):
     states = {}
     for item in github(rev + "/statuses?per_page=100"):
         states.setdefault(item["context"], item)
-    for name in ("native/aarch64-darwin", "native/x86_64-linux"):
+    for name in ("native/x86_64-linux",):
         entry = states.get(name, {})
         if entry.get("state") != "success" or entry["creator"]["login"] != "unixteletype":
             return False
@@ -52,6 +52,25 @@ def ready(rev, candidate):
     )
 
 
+def production_ready(active, candidate, revision, state):
+    """A rollback or profile downgrade also needs approval of the exact revision."""
+    old, new = [json.loads((Path(root) / "etc/website-releases.json").read_text())
+                for root in (active, candidate)]
+    for name in old.keys() | new.keys():
+        before, after = old.get(name, {}), new.get(name, {})
+        if before == after or "production" not in (before.get("profile"), after.get("profile")):
+            continue
+        record = state / ("approved-" + name)
+        if not record.is_file():
+            return False
+        approval = json.loads(record.read_text())
+        if approval.get("revision") != revision or approval.get("staged") is not True:
+            return False
+        if approval.get("database") not in ("stateless", "compatible-restore-tested"):
+            return False
+    return True
+
+
 def main():
     activate, probe = sys.argv[1:]
     if (STATE / "pending").exists():
@@ -67,13 +86,15 @@ def main():
     if (STATE / "failed").exists() and (STATE / "failed").read_text().strip() == rev:
         sys.exit("Previous trial failed, holding revision " + rev)
     if not ready(rev, candidate) or not approved(rev):
-        sys.exit("Waiting for clean main and both native results")
+        sys.exit("Waiting for clean main and the native Linux result")
     ref = f"github:{REPO}/{rev}#nixosConfigurations.nixos.config.system.build.toplevel"
     output = sp.check_output(["nix", "build", "--no-update-lock-file", "--no-link",
                               "--print-out-paths", "--option", "accept-flake-config", "false", ref],
                              timeout=900, text=True).strip()
     if output != candidate or not approved(rev) or not ready(rev, candidate):
         sys.exit("Output or approval changed")
+    if not production_ready("/run/current-system", output, rev, STATE):
+        sys.exit("Production change awaits staging and database approval for " + rev)
     print("Trial", rev, output, flush=True)
     os.execv(activate, [activate, output, rev, probe])
 

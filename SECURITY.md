@@ -16,3 +16,9 @@ Review staged changes and history. Scanners can miss secrets. Only publish throu
 SSH requires keys and excludes root login. The firewall permits SSH and selected hotspot traffic. The tunnel forwards to loopback nginx. Keep runtime credentials restricted and persistent across ephemeral root resets.
 
 Console autologin leaves a running session accessible to anyone at the machine. Verify graphics and audio after kernel updates.
+
+## Website releases
+
+Never put runtime credentials in registry values or build-time environment
+files. Treat Hydra builder access and cache signing as privileged. Keep
+[the pilot](docs/hydra.md) disabled until credentials and trust are approved.

@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Prepare a one-site pin change on a clean review branch. Never push or switch."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "automation"))
+import website_promote as promotion
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("site", choices=promotion.SITES)
+parser.add_argument("--rollback", metavar="INFRA_COMMIT", help="restore one previously approved pin")
+args = parser.parse_args()
+name = args.site
+read = promotion.read
+if read("git", "status", "--porcelain") or read("git", "branch", "--show-current") in ("", "main"):
+    sys.exit("Start from a clean review branch")
+flake = Path("flake.nix")
+old = promotion.revisions(flake.read_text())[name]
+repo = f"{promotion.OWNER}/{name}"
+if args.rollback:
+    if not promotion.SHA.fullmatch(args.rollback):
+        sys.exit("Use a full known-good infrastructure commit")
+    promotion.run("git", "merge-base", "--is-ancestor", args.rollback, "HEAD")
+    rev = promotion.revisions(read("git", "show", args.rollback + ":flake.nix"))[name]
+else:
+    rev = promotion.main_rev(repo)
+    if not promotion.ready(name, rev):
+        sys.exit("Waiting for both trusted native checks")
+    if promotion.api(f"repos/{repo}/compare/{old}...{rev}")["status"] != "ahead":
+        sys.exit("Expected a fast-forward release")
+if old == rev:
+    sys.exit("Already pinned")
+if args.rollback and promotion.SITES[name]["profile"] == "experimental":
+    # Hold only this site so the next poll cannot undo recovery.
+    promotion.SITES[name]["hold"] = True
+    Path("platform/sites.json").write_text(json.dumps(promotion.SITES, indent=2) + "\n")
+changes = {name: rev}
+flake.write_text(promotion.rewrite_pins(flake.read_text(), changes))
+promotion.run("nix", "flake", "lock")
+promotion.verify_artifacts(".", changes)
+promotion.run("nix", "flake", "check", "--no-update-lock-file")
+print(f"Review {name} {old} -> {rev}. Check the other native host before merge.")

@@ -5,11 +5,13 @@ in {
   nativeCI = pkgs.writeShellScript "native-ci" ''
     export PATH="${bins}:${pkgs.gh}/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/usr/bin:/bin"
     [ "$(id -un)" = unix ] || exit 0
+    export WEBSITE_REGISTRY=${../platform/sites.json}
     exec ${pkgs.python3}/bin/python3 ${./native-ci.py}
   '';
   websitePromote = pkgs.writeShellScript "website-promote" ''
     export PATH="${bins}:${pkgs.gh}/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/usr/bin:/bin"
     [ "$(id -un)" = unix ] || exit 0
+    export WEBSITE_REGISTRY=${../platform/sites.json}
     exec ${pkgs.python3}/bin/python3 ${./website_promote.py}
   '';
   maintain = pkgs.writeShellScript "maintain" ''

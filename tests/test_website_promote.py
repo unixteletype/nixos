@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "automation"))
-from website_promote import approved, rewrite_pins, validate_lock
+from website_promote import automatic, SITES, verify_artifacts, approved, rewrite_pins, validate_lock
 
 OLD = "a" * 40
 NEW = "b" * 40
@@ -19,14 +19,57 @@ def lock(rev):
     }}
 def status(state="success", login="unixteletype", rev=NEW):
     return {"sha": rev, "statuses": [{"context": "native/"+target, "state": state, "creator": {"login": login}}
-            for target in ("aarch64-darwin", "x86_64-linux")]}
+            for target in ("x86_64-linux",)]}
 
 class Promotion(unittest.TestCase):
+    def test_policy_changes_fail_closed(self):
+        for name, site in SITES.items():
+            self.assertEqual(automatic(name, SITES), site["profile"] == "experimental" and not site.get("hold", False))
+            self.assertFalse(automatic(name, {}))
+            self.assertFalse(automatic(name, {name: dict(site, hold=True)}))
+            self.assertFalse(automatic(name, {name: {"profile": "production"}}))
+        self.assertFalse(automatic("drummemory", {"drummemory": {"profile": "experimental"}}))
+
+    def test_production_gate(self):
+        from deliver import production_ready
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            old, new = state / "old", state / "new"
+            def write(root, personal, commercial):
+                (root / "etc").mkdir(parents=True, exist_ok=True)
+                (root / "etc/website-releases.json").write_text(json.dumps({
+                    "lab": {"profile": "experimental", "package": personal},
+                    "company": {"profile": "production", "package": commercial}}))
+            write(old, OLD, OLD)
+            write(new, NEW, OLD)
+            self.assertTrue(production_ready(old, new, NEW, state))
+            write(new, OLD, NEW)
+            self.assertFalse(production_ready(old, new, NEW, state))
+            for rev, database, staged, ok in [(OLD,"stateless",True,False),
+                                             (NEW,"breaking",True,False),
+                                             (NEW,"stateless",False,False),
+                                             (NEW,"stateless",True,True)]:
+                (state / "approved-company").write_text(json.dumps(
+                    dict(revision=rev, database=database, staged=staged)))
+                self.assertEqual(production_ready(old, new, NEW, state), ok)
+
+    def test_artifact_drift(self):
+        from unittest.mock import patch
+        with patch("website_promote.read", side_effect=["b","c"]):
+            with self.assertRaisesRegex(ValueError, "artifact mismatch"):
+                verify_artifacts(".", {"unixteletype": NEW})
+
+    def test_mac_cannot_authorize_linux(self):
+        mac = status()
+        mac["statuses"][0]["context"] = "native/aarch64-darwin"
+        self.assertFalse(approved(mac, NEW))
+
     def test_exact_trusted_checks(self):
         self.assertTrue(approved(status(), NEW))
         for bad in [status("pending"), status("failure"), status(login="someone"), status(rev=OLD)]:
             self.assertFalse(approved(bad, NEW))
-        self.assertFalse(approved({"sha":NEW,"statuses":status()["statuses"][:1]},NEW))
+        self.assertFalse(approved({"sha":NEW,"statuses":status()["statuses"][:0]},NEW))
         missing = status()
         missing["statuses"][0]["creator"] = None
         self.assertFalse(approved(missing, NEW))

@@ -5,7 +5,7 @@
   ...
 }:
 let
-  domain = "unixteletype.xyz";
+  domain = (import ../platform/registry.nix { inherit lib; }).unixteletype.domain;
   matrixHost = "matrix.${domain}";
   syncHost = "sync.${domain}";
   matrixUrl = "https://${matrixHost}";

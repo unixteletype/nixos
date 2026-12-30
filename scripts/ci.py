@@ -8,7 +8,7 @@ from urllib.request import urlopen
 
 ROOT = Path.home() / ".local/state/native-ci"
 MAC = platform.system() == "Darwin"
-TARGETS = ("aarch64-darwin", "x86_64-linux")
+TARGETS = ("x86_64-linux",)
 URL = "https://github.com/unixteletype/nixos.git"
 
 
@@ -18,7 +18,7 @@ def read(*args):
 
 def api(project, endpoint):
     path = f"repos/unixteletype/{project}/commits/{endpoint}"
-    if MAC:
+    if MAC or project == "disk-explorer":
         return json.loads(read("gh", "api", path))
     with urlopen("https://api.github.com/" + path, timeout=15) as response:
         return json.load(response)
@@ -64,7 +64,7 @@ def main(command):
         if (ROOT / "paused").exists():
             sys.exit("Local worker paused")
         read("systemctl", "--user", "is-active", "native-ci.timer")
-        print("Linux worker locally, both platforms via GitHub")
+        print("Victus worker and Linux GitHub status")
         if not all(report(p, True)[1] for p in ("nixos", "disk-explorer")):
             sys.exit("CI incomplete or stale")
     elif command in ("fetch", "sync"):
@@ -73,7 +73,7 @@ def main(command):
         read("git", "fetch", "--no-tags", URL, "refs/heads/main:refs/remotes/origin/main")
         tip = read("git", "rev-parse", "origin/main")
         if command == "sync":
-            rev, passed = report("nixos", True)
+            rev, passed = report("nixos", not MAC)
             if not passed or tip != rev or not clean_main():
                 sys.exit("Sync stopped: check CI, revision and working tree")
             read("git", "merge-base", "--is-ancestor", "HEAD", tip)

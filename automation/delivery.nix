@@ -9,24 +9,30 @@ let
     curl --max-time 4 -fsS http://127.0.0.1:8008/health | grep -qx OK
     curl --max-time 4 -fsS http://127.0.0.1:15000/__heartbeat__ |
       jq -e '.status == "Ok" and .database == "Ok"' >/dev/null
-    for pair in unixteletype:unixteletype.xyz drummemory:drummemory.com; do
-      name="''${pair%%:*}"; domain="''${pair#*:}"
-      systemctl is-active --quiet "website-$name"
-      curl --max-time 4 -fsS -H "Host: www.$domain" http://127.0.0.1:8080/api/health |
-        jq -e --arg domain "$domain" '.status == "ok" and .site == $domain' >/dev/null
-      curl --max-time 4 -fsS -H "Host: www.$domain" http://127.0.0.1:8080/ >/dev/null
-    done
+    ${pkgs.lib.getExe config.system.build.websiteHealth}
   '';
-  tools = with pkgs; [ bash coreutils systemd gnugrep util-linux git curl jq config.nix.package ];
+  tools = with pkgs; [
+    bash
+    coreutils
+    systemd
+    gnugrep
+    util-linux
+    git
+    curl
+    jq
+    config.nix.package
+  ];
   runner = pkgs.writeShellScriptBin "deliver-nixos" ''
     export PATH=${pkgs.lib.makeBinPath tools}:/run/current-system/sw/bin
     exec ${pkgs.python3}/bin/python3 ${./deliver.py} ${activate} ${probe}
   '';
-in {
+in
+{
   system.build.delivery = runner;
   systemd.services.nixos-delivery = {
     description = "Trial the verified NixOS main build";
     after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
     restartIfChanged = false;
     serviceConfig = {
       Type = "oneshot";
@@ -37,6 +43,9 @@ in {
   };
   systemd.timers.nixos-delivery = {
     wantedBy = [ "timers.target" ];
-    timerConfig = { OnBootSec = "5min"; OnUnitInactiveSec = "5min"; };
+    timerConfig = {
+      OnBootSec = "5min";
+      OnUnitInactiveSec = "5min";
+    };
   };
 }

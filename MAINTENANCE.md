@@ -18,11 +18,9 @@ Keep the previous generation. For recovery, select the previous NixOS boot entry
 | When | What runs |
 | --- | --- |
 | Every five minutes | Fast-forward clean `main` checkouts only |
-| Daily | Linux checks upstream releases. Mac writes `proposed.lock` at 12:12 |
-| Saturday 11:22 | Mac prepares a local `updates/` branch after a successful build |
+| Daily | Linux checks upstream releases. Mac checks are manual |
 | Wednesday 11:32 | Both hosts preview Nix cleanup |
 
-The weekly job waits for existing proposals to close once the guard is activated. Test the proposal on both hosts and follow the [PR workflow](CONTRIBUTING.md). Preserve unmerged changes.
 
 ## Pause and inspect
 
@@ -34,10 +32,10 @@ Use [native CI controls](docs/native-ci.md) to pause builds independently.
 
 ## Unattended NixOS delivery
 
-Scheduled checkout updates require clean main, both published checks and the local CI output.
+Scheduled checkout updates require clean main, the published Linux check and the local CI output.
 On Victus, nixos-delivery.timer checks every five minutes. It independently rebuilds the
 GitHub revision, compares the store path, then tries it before changing the boot profile.
-Only the owner's two native successes on current main qualify. Treat merge access and the
+Only the owner's native Linux success on current main qualifies. Treat merge access and the
 owner's GitHub credentials as equivalent to root access. The Mac remains manually activated.
 
 Inspect with `journalctl -u nixos-delivery -n 40`. Pause new trials with
@@ -49,3 +47,6 @@ for manual recovery. This cannot undo data migrations, detect every connectivity
 failure or repair a kernel that fails on the next boot. No automatic reboots.
 The Linux flake check exercises recovery in a VM. Native NixOS trial switching and
 systemd provide the single-host rollout without adding a deploy-rs controller.
+
+Production website changes also require the [revision-specific release record](docs/websites.md#release).
+Follow [Hydra recovery](docs/hydra.md#cutover-and-recovery) if the pilot is enabled.

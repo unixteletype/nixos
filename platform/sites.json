@@ -1,0 +1,12 @@
+{
+  "unixteletype": {
+    "domain": "unixteletype.xyz",
+    "port": 3100,
+    "profile": "experimental"
+  },
+  "drummemory": {
+    "domain": "drummemory.com",
+    "port": 3101,
+    "profile": "production"
+  }
+}

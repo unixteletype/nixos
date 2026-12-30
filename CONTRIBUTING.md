@@ -23,7 +23,7 @@ gh pr view "$pr" --json mergeCommit --jq .mergeCommit.oid
 
 ## Finish before starting another change
 
-- Confirm the merged tree matches the reviewed tree. Verify [both workers](docs/native-ci.md) on the merge SHA. Keep failures open for repair or revert.
+- Confirm the merged tree matches the reviewed tree. Verify the [Linux worker](docs/native-ci.md) on the merge SHA and check Darwin locally when available. Keep failures open for repair or revert.
 - GitHub deletes the merged branch. Verify with `git ls-remote --heads origin "refs/heads/$branch"`. Investigate any remaining reference or worktree. Never force-delete.
 - In the clean task clone, set `branch` to the merged branch name and run the commands below. Confirm clean main matches origin, then record results and close the issue as **Done**.
 
@@ -36,3 +36,7 @@ git status -sb
 ```
 
 Keep release tags and Nix generations for rollback. Get separate approval for activation or automatic deployment.
+
+For website changes, run `./scripts/verify-platform` in a clean checkout
+on each native host. Include the exact revision and artifact comparison
+in the [release review](docs/websites.md#release).
