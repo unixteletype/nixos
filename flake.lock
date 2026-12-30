@@ -43,20 +43,21 @@
     "drummemory": {
       "inputs": {
         "flake-parts": "flake-parts_2",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_2",
+        "platform": "platform"
       },
       "locked": {
-        "lastModified": 1798345787,
-        "narHash": "sha256-De7VJ8Bf5vqU5h3+1C0fvsJr/7PctxMvxQkR5K/iVog=",
+        "lastModified": 1798631420,
+        "narHash": "sha256-hJovMOF22XcujBjDdpLUAS2lrzn76maIXye4YzK+yBU=",
         "owner": "unixteletype",
         "repo": "drummemory",
-        "rev": "bc834d1f57d29c2323427e6182257c88dd6a68d3",
+        "rev": "d180e037cc1c078b7772421adc81135fbfea64f2",
         "type": "github"
       },
       "original": {
         "owner": "unixteletype",
         "repo": "drummemory",
-        "rev": "bc834d1f57d29c2323427e6182257c88dd6a68d3",
+        "rev": "d180e037cc1c078b7772421adc81135fbfea64f2",
         "type": "github"
       }
     },
@@ -311,6 +312,23 @@
         "type": "github"
       }
     },
+    "platform_2": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798586579,
+        "narHash": "sha256-1NoXBVjzR08h1CpugS4Fk2TC92lhAY4qozNM/jBAy9E=",
+        "owner": "unixteletype",
+        "repo": "nixos",
+        "rev": "f6e07235eb39afaceb3f8d212e3318c05f121566",
+        "type": "github"
+      },
+      "original": {
+        "owner": "unixteletype",
+        "repo": "nixos",
+        "rev": "f6e07235eb39afaceb3f8d212e3318c05f121566",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "bubblewrap-src": "bubblewrap-src",
@@ -350,7 +368,7 @@
       "inputs": {
         "flake-parts": "flake-parts_4",
         "nixpkgs": "nixpkgs_4",
-        "platform": "platform"
+        "platform": "platform_2"
       },
       "locked": {
         "lastModified": 1798631414,
