@@ -6,8 +6,10 @@ flowchart TD
     Source --> D[drummemory]
     U --> Tests[Packages and checks]
     D --> Tests
-    Tests --> Native[Native workers]
+    Tests --> Native[Native Linux CI]
     Tests --> Pilot[Hydra pilot]
+    Pilot --> Mac[Optional Darwin builder]
+    Forgejo[Private Forgejo monitor] --> Pilot
     Native --> Review[One verified pin per release]
     Review --> VM[NixOS staging VM]
     VM --> Host[Health-gated NixOS trial]

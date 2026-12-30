@@ -26,7 +26,7 @@ The native workers remain authoritative until live parity is demonstrated.
   PostgreSQL and check the persistent mount first. On initial setup, after
   hydra-init, provision the dedicated owner using
   `hydra-create-user engineering --role create-projects --password-prompt`.
-  Restart hydra-projects. It manages only the named main jobsets.
+  Create the root-owned marker `/persist/private/engineering/owner-ready` and restart hydra-projects. It manages only the named main jobsets.
 - Optional `engineering.hydra.githubStatus` needs a status-only token in
   `hydra-github`. Hydra publishes separate contexts. Leave this off during
   initial shadow testing.

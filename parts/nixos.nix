@@ -31,6 +31,10 @@
           };
         };
 
+        # Provision the dedicated owner once, after Hydra initializes its database.
+        systemd.services.hydra-projects.unitConfig.ConditionPathExists =
+          "/persist/private/engineering/owner-ready";
+
         environment.persistence."/persist".directories = lib.optional config.engineering.hydra.enable {
           directory = "/var/lib/hydra";
           user = "hydra";

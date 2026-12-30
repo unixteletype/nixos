@@ -1,11 +1,11 @@
 { ... }: {
-  perSystem = { pkgs, config, ... }: let
+  perSystem = { pkgs, ... }: let
     jobs = import ../automation/jobs.nix { inherit pkgs; };
     inherit (pkgs) mkShell;
     web = mkShell { packages = with pkgs; [ nodejs_24 ]; };
     tools = with pkgs; [ git gnumake python314 nodejs_24 cargo rustc ];
   in {
-    packages = pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
+    packages = pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
       native-ci = jobs.nativeCI;
       website-promote = jobs.websitePromote;
     } // { nh = pkgs.nh; };

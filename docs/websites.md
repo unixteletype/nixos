@@ -53,7 +53,7 @@ Review the entire lock diff. Verify the exact candidate with
 The Linux VM stages the actual services, tests isolation and induces failure.
 
 The Linux timer may merge **experimental** fast-forwards only. It validates the
-two package paths against standalone evaluation and rejects graph changes.
+Linux package paths against standalone evaluation and rejects graph changes.
 The first source-only input, future platform bumps and toolchain changes need
 manual lock review. Stop the old promoter before rolling out this policy.
 Do not merge app updates until the new Linux worker and Linux delivery
