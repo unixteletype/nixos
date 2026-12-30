@@ -1,12 +1,100 @@
-# Website delivery
-Both Next.js App Router projects run as standalone services on NixOS. Nginx accepts only tunnel traffic on localhost:8080 and routes the www hosts to 127.0.0.1:3100 and :3101. Apex redirects, Matrix discovery, sitemap and robots remain in place. Runtime directories are writable by a distinct dynamic service user; each restart re-creates the runtime from its pinned Nix package. The runtime is ephemeral: don't use it for permanent user uploads or databases. Provision state and secrets separately if needed.
+# Website operations
 
-Develop on your Mac in ~/Projects/unixteletype or ~/Projects/drummemory:
+Run these commands in either application checkout.
+
 ```sh
-nix develop
-npm ci
-npm run dev
+nix run .#dev
+# In a second terminal
+PORT=4100 nix run .#preview
 ```
-Local ports 3100 and 3101. Commit and push feature branches; merge website PRs when ready. Native CI tracks main on both physical hosts. The Mac promotion job checks every five minutes, requires both exact-commit native statuses from the owner, and opens a narrowly scoped infrastructure PR updating only the two explicit website pins and their lock nodes. A new dependency graph needs manual review. The job builds the exact candidate on both hosts before merging; existing NixOS native CI and delivery independently rebuild merged main, check the services, and activate with rollback. No paid runners or new credentials. If the Mac is offline or the SSH/CLI session is unavailable, deployment waits. Main history must remain fast-forward. A failed candidate is held for review until changes or a manually approved retry.
- 
-Check ~/.local/state/website-promotion/promotion.log, GitHub native statuses and infrastructure PRs. Pause promotion by creating ~/.local/state/website-promotion/paused; resume by removing that flag. The existing NixOS delivery pause and rollback controls still apply. Revert a bad website via a new revert commit on its main; CI promotes the revert. Restore earlier NixOS generation if urgently required, and pause delivery to prevent reactivation. No existing data or old website directories are removed.
+
+The development command installs the locked npm dependencies offline if
+`node_modules` is absent. After changing the lock, use `nix develop -c npm ci`.
+Keep the server on loopback. The default `nix run` serves the standalone build.
+
+| Command | Purpose |
+| --- | --- |
+| `nix fmt` | Format Nix and application sources |
+| `nix run .#lint`, `nix run .#typecheck` | Inspect the current checkout |
+| `nix flake check --no-update-lock-file`, `nix run .#test` | Check the Git snapshot, including standalone HTTP behavior |
+| `nix build`, `nix build .#sbom` | Build the site or its lockfile CycloneDX inventory |
+| `nix run .#benchmark` | Measure 100 sequential local homepage requests |
+| `nix develop -c npm audit` | Query current advisories separately from offline checks |
+
+Linux also checks Chromium at 360 and 1440 pixels with axe. Check keyboard
+navigation and screen readers separately. Keep generated files, environment
+files and credentials out of Git. Review every lifecycle script when changing
+npm dependencies. Run `nix shell --inputs-from . nixpkgs#prefetch-npm-deps -c prefetch-npm-deps package-lock.json`
+to refresh the dependency hash. Commit both npm files and the new hash.
+
+## Register a site
+
+1. Add a unique name, apex domain, port and profile to [sites.json](../platform/sites.json).
+   Inspect defaults with `nix eval --json .#lib.websiteRegistry`.
+2. Use a reviewed, immutable infrastructure revision as the app's
+   `platform` input with `flake = false`. Import `platform/next` with
+   `npmDepsHash`. The npm name selects the registry entry. The version comes
+   from package.json. Optional arguments are `node` and `runtimeInputs`
+   (functions of pkgs) and `npmBuildScript`. Keep the TypeScript, npm,
+   standalone, health, canonical URL and discovery file contracts.
+3. Add the exact app revision to the infrastructure inputs. Keep its own
+   dependency graph. Update the lock and test both systems. Review the new
+   source and maintainers before a native worker starts polling main.
+4. Arrange separate approval for tunnel and DNS changes. Use the cf CLI
+   unless the project has a Wrangler configuration. Never open an origin port.
+
+## Release
+
+Work on one clean infrastructure review branch per pin. Run
+`./scripts/website-release drummemory` to prepare a production change.
+The script requires current main and both owner-issued native successes.
+Review the entire lock diff. Verify the exact candidate with
+`./scripts/verify-platform` on both hosts. Keep its JSON with release evidence.
+The Linux VM stages the actual services, tests isolation and induces failure.
+
+The Mac agent may merge **experimental** fast-forwards only. It validates the
+two package paths against standalone evaluation and rejects graph changes.
+The first source-only input, future platform bumps and toolchain changes need
+manual lock review. Stop the old promoter before rolling out this policy.
+Do not merge app updates until the updated Mac agent and Linux delivery
+gate have been activated and verified. The previous generation cannot
+enforce new gates. Keep native CI and its status relay running.
+
+After approval, a production package change requires a root-owned mode 0600
+record in `/var/lib/nixos/delivery/approved-<name>` on the host. Record
+the exact merged infrastructure SHA after successful staging.
+
+```json
+{"revision":"<40 hex characters>","staged":true,"database":"stateless"}
+```
+
+Both sites are stateless. Before adding a database, isolate its role,
+persistent volume and runtime credentials. Check forward and backward
+compatibility against a restored backup. Use `compatible-restore-tested`
+only after recording that evidence. The gate checks the operator's
+attestation. It cannot validate a future schema or restore data itself.
+Never use a manual host switch to skip this gate.
+
+## Recover one site
+
+```sh
+./scripts/website-release unixteletype --rollback "$KNOWN_GOOD_INFRA_SHA"
+git diff -- flake.nix flake.lock platform/sites.json
+```
+
+Use a verified ancestor, check that the other pin is unchanged, and follow
+the same staging and PR process. A rollback sets `hold` on the affected
+experimental site. Remove it through review after fixing main. Production
+rollbacks also require approval. For an unsuccessful host trial, inspect
+`journalctl -u nixos-delivery` and [host recovery](../MAINTENANCE.md).
+Generation recovery cannot undo a data migration.
+
+## Observe
+
+Run `./scripts/website-metrics '1 hour ago'` on Linux for request counts,
+5xx rates, bytes and latency percentiles. Empty samples return null.
+Use `systemctl show website-drummemory -p MemoryCurrent -p CPUUsageNSec -p TasksCurrent`
+for service counters. Logs omit request details in the custom access format.
+Restrict access to error logs. Check the live edge with an HTTP/3-capable
+curl using `--http3-only --tlsv1.3`, then repeat with `--http2` and
+`--http1.1`. Check the actual negotiated version and the response body.

@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Build trusted local jobs and compare Hydra definitions with native artifacts."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+
+def read(*args):
+    return subprocess.check_output(args, text=True).strip()
+
+
+if read("git", "status", "--porcelain"):
+    sys.exit("Commit or isolate edits first")
+revision = read("git", "rev-parse", "HEAD")
+start = time.monotonic()
+system = read("nix", "eval", "--impure", "--raw", "--expr", "builtins.currentSystem")
+expr = """
+let f = builtins.getFlake (toString ./.);
+    system = builtins.currentSystem;
+    paths = builtins.mapAttrs (_: d: d.drvPath);
+    host = if system == "aarch64-darwin" then f.darwinConfigurations.unix-677.system
+           else f.nixosConfigurations.nixos.config.system.build.toplevel;
+    jobs = f.hydraJobs.${system}.checks;
+in assert paths jobs == paths f.checks.${system};
+   assert jobs.host.drvPath == host.drvPath;
+   { checks = paths jobs; inherit (f.lib) websiteRegistry; }
+"""
+plan = json.loads(read("nix", "eval", "--impure", "--json", "--expr", expr))
+evaluated = time.monotonic()
+subprocess.run(["nix", "flake", "check", "--no-update-lock-file"], check=True)
+checked = time.monotonic()
+lock = json.loads(Path("flake.lock").read_text())
+nodes = lock["nodes"]
+artifacts = {}
+for site in plan["websiteRegistry"]:
+    sha = nodes[nodes[lock["root"]]["inputs"][site]]["locked"]["rev"]
+    path = read("nix", "build", "--no-link", "--no-update-lock-file", "--print-out-paths",
+                f".#{site}-website")
+    flake = f"github:unixteletype/{site}/{sha}"
+    standalone = read("nix", "eval", "--raw", "--no-update-lock-file",
+                      f"{flake}#packages.{system}.default.outPath")
+    if standalone != path:
+        sys.exit("Standalone output mismatch for " + site)
+    info = json.loads(read("nix", "path-info", "--json", "--closure-size", path))[path]
+    artifacts[site] = {"commit": sha, "path": path, "narHash": info["narHash"],
+                       "closureBytes": info["closureSize"], "deriver": info["deriver"]}
+if read("git", "status", "--porcelain") or read("git", "rev-parse", "HEAD") != revision:
+    sys.exit("Checkout changed during verification")
+print(json.dumps({"commit": revision, "system": system, "artifacts": artifacts,
+                  "checks": plan["checks"], "evaluationSeconds": evaluated-start,
+                  "checkSeconds": checked-evaluated}, indent=2))

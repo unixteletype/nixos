@@ -49,3 +49,6 @@ for manual recovery. This cannot undo data migrations, detect every connectivity
 failure or repair a kernel that fails on the next boot. No automatic reboots.
 The Linux flake check exercises recovery in a VM. Native NixOS trial switching and
 systemd provide the single-host rollout without adding a deploy-rs controller.
+
+Production website changes also require the [revision-specific release record](docs/websites.md#release).
+Follow [Hydra recovery](docs/hydra.md#cutover-and-recovery) if the pilot is enabled.

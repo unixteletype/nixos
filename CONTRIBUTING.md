@@ -36,3 +36,7 @@ git status -sb
 ```
 
 Keep release tags and Nix generations for rollback. Get separate approval for activation or automatic deployment.
+
+For website changes, run `./scripts/verify-platform` in a clean checkout
+on each native host. Include the exact revision and artifact comparison
+in the [release review](docs/websites.md#release).

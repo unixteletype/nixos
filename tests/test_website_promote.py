@@ -24,7 +24,7 @@ def status(state="success", login="unixteletype", rev=NEW):
 class Promotion(unittest.TestCase):
     def test_policy_changes_fail_closed(self):
         for name, site in SITES.items():
-            self.assertEqual(automatic(name, SITES), site["profile"] == "experimental")
+            self.assertEqual(automatic(name, SITES), site["profile"] == "experimental" and not site.get("hold", False))
             self.assertFalse(automatic(name, {}))
             self.assertFalse(automatic(name, {name: dict(site, hold=True)}))
             self.assertFalse(automatic(name, {name: {"profile": "production"}}))

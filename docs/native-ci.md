@@ -39,7 +39,7 @@ nix run
 
 Replace the sample package and test. Review maintainers and trusted main before registration. Add `my-app private` or `my-app public` to `~/.local/state/native-ci/projects` on both hosts. Public projects require anonymous HTTPS access. Removing an entry stops polling and retains data.
 
-Keep mirrors, logs and results private. The Mac needs authenticated Git, `gh` and SSH access to `nixos`. The two built-in projects need no registration.
+Keep mirrors, logs and results private. The Mac needs authenticated Git, `gh` and SSH access to `nixos`. Built-in projects need no registration.
 
 ## Why two workers?
 
@@ -63,3 +63,10 @@ On Darwin it also inspects the remote worker over SSH. Linux uses the public Git
 `rebuild fetch` refreshes origin/main. `rebuild sync` only fast-forwards clean main
 after both GitHub statuses and the local infrastructure result pass for the fetched SHA.
 This manual gate does not change the existing scheduled sync job. No command above activates a host.
+
+## Website migration
+
+Both website projects are built in from [the registry](../platform/sites.json).
+The two original infrastructure and viewer projects retain their status checks.
+Use [the pilot runbook](hydra.md) for the shadow queue and
+[website releases](websites.md) for promotion.
