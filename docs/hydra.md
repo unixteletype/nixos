@@ -31,10 +31,10 @@ The native workers remain authoritative until live parity is demonstrated.
   `hydra-github`. Hydra publishes separate contexts. Leave this off during
   initial shadow testing.
 - On a reviewed, dedicated Mac builder account with appropriate daemon
-  permissions, use `nix run .#hydra-builder -- /private/path/to/token`.
+  permissions, install the token at `/var/lib/hydra-builder/token` (owner `_hydrabuilder`, mode 0600) and use `nix run .#hydra-builder`.
   The command opens a temporary SSH forward to the existing Linux host.
   Verify the builder identity in Hydra before submitting work. The pilot
-  has no persistent Mac agent and never changes daemon permissions.
+  has no persistent Mac agent. The hidden builder account is Nix-trusted, which is root-equivalent. Only connect to the reviewed coordinator and main jobsets. Restart the installer daemon once after trust changes, when no builds are in progress.
 - Verify the local cache before adding any trusted keys or substituters.
   Use `nix store verify --store http://127.0.0.1:3005 --trusted-public-keys "$PUBLIC_KEY" --sigs-needed 1 "$OUTPUT"`.
   Keep it private. A signer on a personal machine must never be trusted by
