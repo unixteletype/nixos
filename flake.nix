@@ -1,6 +1,7 @@
 {
   description = "unix on Apple Silicon and x86_64 NixOS";
   inputs = {
+    cachyos.url = "github:xddxdd/nix-cachyos-kernel/70b9fba33d2b6446b918d7ab49fc9c748b35fe82";
     bubblewrap-src = {
       url = "github:containers/bubblewrap/v0.13.1";
       flake = false;
