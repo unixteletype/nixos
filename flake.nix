@@ -6,7 +6,7 @@
       flake = false;
     };
     drummemory = {
-      url = "github:unixteletype/drummemory/bc834d1f57d29c2323427e6182257c88dd6a68d3";
+      url = "github:unixteletype/drummemory/d180e037cc1c078b7772421adc81135fbfea64f2";
     };
     unixteletype = {
       url = "github:unixteletype/unixteletype/417f2f5f78c7f98845c9e4335b6703c14335d5cf";
