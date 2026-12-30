@@ -50,3 +50,15 @@ systemd provide the single-host rollout without adding a deploy-rs controller.
 
 Production website changes also require the [revision-specific release record](docs/websites.md#release).
 Follow [Hydra recovery](docs/hydra.md#cutover-and-recovery) if the pilot is enabled.
+
+## Victus boot
+
+Normal boot installs sign the store's systemd-boot and a unified kernel image
+using db.key and db.crt under /persist/private/secureboot-victus. Provision
+/persist/private/initrd-ssh/host separately. Its copy in the ESP is readable
+with physical access, so never reuse that SSH key for normal logins.
+Use wired Ethernet and the paired Mac's victus-unlock command at the disk prompt.
+Local passphrase entry remains available. Keep the tested victus-unlock.conf
+rescue entry and its GC root. To boot it once use
+`sudo bootctl set-oneshot victus-unlock.conf` before restarting.
+Signing does not enroll keys or change firmware enforcement.
