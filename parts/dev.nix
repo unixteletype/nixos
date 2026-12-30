@@ -1,20 +1,14 @@
 { ... }: {
   perSystem = { pkgs, config, ... }: let
+    jobs = import ../automation/jobs.nix { inherit pkgs; };
     inherit (pkgs) mkShell;
     web = mkShell { packages = with pkgs; [ nodejs_24 ]; };
     tools = with pkgs; [ git gnumake python314 nodejs_24 cargo rustc ];
   in {
-    packages.native-ci = (import ../automation/jobs.nix { inherit pkgs; }).nativeCI;
-    packages.website-promote = (import ../automation/jobs.nix { inherit pkgs; }).websitePromote;
-    packages.website-promote-agent = pkgs.writeText "org.nixos.website-promote.plist"
-      (pkgs.lib.generators.toPlist { escape = true; } {
-        Label = "org.nixos.website-promote";
-        ProgramArguments = [ (toString config.packages.website-promote) ];
-        StartInterval = 300;
-        RunAtLoad = true;
-        ProcessType = "Background";
-      });
-    packages.nh = pkgs.nh;
+    packages = pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
+      native-ci = jobs.nativeCI;
+      website-promote = jobs.websitePromote;
+    } // { nh = pkgs.nh; };
     formatter = pkgs.nixfmt;
     devShells = {
       default = mkShell { packages = tools; };

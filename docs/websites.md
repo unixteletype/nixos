@@ -47,18 +47,18 @@ to refresh the dependency hash. Commit both npm files and the new hash.
 
 Work on one clean infrastructure review branch per pin. Run
 `./scripts/website-release drummemory` to prepare a production change.
-The script requires current main and both owner-issued native successes.
+The script requires current main and the owner-issued Linux success.
 Review the entire lock diff. Verify the exact candidate with
 `./scripts/verify-platform` on both hosts. Keep its JSON with release evidence.
 The Linux VM stages the actual services, tests isolation and induces failure.
 
-The Mac agent may merge **experimental** fast-forwards only. It validates the
+The Linux timer may merge **experimental** fast-forwards only. It validates the
 two package paths against standalone evaluation and rejects graph changes.
 The first source-only input, future platform bumps and toolchain changes need
 manual lock review. Stop the old promoter before rolling out this policy.
-Do not merge app updates until the updated Mac agent and Linux delivery
+Do not merge app updates until the new Linux worker and Linux delivery
 gate have been activated and verified. The previous generation cannot
-enforce new gates. Keep native CI and its status relay running.
+enforce new gates. Verify Linux status publication before retiring the Mac relay.
 
 After approval, a production package change requires a root-owned mode 0600
 record in `/var/lib/nixos/delivery/approved-<name>` on the host. Record

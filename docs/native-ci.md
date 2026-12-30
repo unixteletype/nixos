@@ -33,4 +33,4 @@ Leave it absent until the trusted account has reviewed PR and status permissions
 Linux checks pass, and promotion is approved. The paused marker overrides enabled.
 Drummemory still requires production approval. Disable promotion first on rollback,
 restore the previous NixOS generation, and retain the database, signing keys and repositories.
-Keep the Mac out of the build queue. Do not restore an older Mac worker without review.
+Use the optional [Mac builder](hydra.md) for Darwin jobs only. Do not restore an older Mac worker without review.

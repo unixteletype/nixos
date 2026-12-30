@@ -17,7 +17,7 @@ in
           machine.wait_for_unit("forgejo.service")
           machine.wait_until_succeeds("curl -fsS http://127.0.0.1:3010/api/healthz")
           machine.succeed("ss -ltn | grep 127.0.0.1:3010")
-          machine.fail("curl -fsS http://127.0.0.1:3010/user/sign_up")
+          machine.succeed("curl -fsS http://127.0.0.1:3010/user/sign_up | grep -i 'registration is disabled'")
         '';
       };
     };

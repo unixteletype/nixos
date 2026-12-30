@@ -23,6 +23,14 @@
       inputs.impermanence.nixosModules.impermanence
 
       ({ config, lib, ... }: {
+        engineering = {
+          forgejo.enable = true;
+          hydra = {
+            enable = true;
+            credentialDirectory = "/persist/private/engineering";
+          };
+        };
+
         environment.persistence."/persist".directories = lib.optional config.engineering.hydra.enable {
           directory = "/var/lib/hydra";
           user = "hydra";

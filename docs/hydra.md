@@ -18,7 +18,7 @@ The native workers remain authoritative until live parity is demonstrated.
   all three main branches and review changes before they reach a worker.
   Never attach forks or untrusted PRs. Keep the server and RPC on loopback.
 - Get approval for credentials and activation. Provision root-only files
-  through sops-nix under `/run/secrets/`. Use `hydra-builder` for a random
+  under `/persist/private/engineering/` on Victus. Use `hydra-builder` for a random
   shared builder token, `hydra-password` for the project owner password and
   `hydra-signing` for a private Nix cache signing key. Verify the corresponding
   public key independently. Never put secret values in Nix expressions.
@@ -50,7 +50,7 @@ Keep the five most recent evaluations. Use the stock Hydra GC-root timer
 and the [existing cleanup policy](../MAINTENANCE.md).
 
 Before switching status writers, test a failing build, retry and signed
-restore. Preserve both native contexts for delivery. Retire only the
+restore. Preserve the native Linux delivery check. Retire only the
 corresponding polls after approval. Keep private project polling independent.
 
 On failure stop the pilot's scheduling and retain the native workers.

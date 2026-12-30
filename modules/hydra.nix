@@ -9,7 +9,7 @@ let
   cfg = config.engineering.hydra;
   hydra = config.services.hydra;
   base = "http://127.0.0.1:${toString hydra.port}";
-  secret = name: "/run/secrets/hydra-${name}";
+  secret = name: "${cfg.credentialDirectory}/hydra-${name}";
   credential = service: name: "/run/credentials/${service}.service/${name}";
   jobsets = lib.mapAttrs (name: flake: {
     inherit flake;
@@ -25,6 +25,11 @@ in
 {
   options.engineering.hydra = {
     enable = lib.mkEnableOption "the loopback Hydra pilot";
+    credentialDirectory = lib.mkOption {
+      type = lib.types.str;
+      default = "/run/secrets";
+      description = "Root-only runtime credentials loaded by systemd.";
+    };
     sources = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
       default = lib.genAttrs ([ "nixos" ] ++ builtins.attrNames sites) (
