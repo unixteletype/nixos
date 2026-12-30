@@ -1,5 +1,10 @@
 { sites }:
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.engineering.hydra;
   hydra = config.services.hydra;
@@ -16,24 +21,30 @@ let
     schedulingshares = if (sites.${name}.profile or "") == "production" then 2 else 1;
   }) cfg.sources;
   spec = pkgs.writeText "hydra-projects.json" (builtins.toJSON jobsets);
-in {
+in
+{
   options.engineering.hydra = {
     enable = lib.mkEnableOption "the loopback Hydra pilot";
     sources = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
-      default = lib.genAttrs ([ "nixos" ] ++ builtins.attrNames sites)
-        (name: "github:unixteletype/${name}/main");
+      default = lib.genAttrs ([ "nixos" ] ++ builtins.attrNames sites) (
+        name: "github:unixteletype/${name}/main"
+      );
       description = "Owner-reviewed main branches. Never add pull request refs.";
     };
     githubStatus = lib.mkEnableOption "separate Hydra commit statuses";
   };
   config = lib.mkIf cfg.enable {
-    assertions = [{
-      assertion = lib.all (name:
-        cfg.sources.${name} == "github:unixteletype/${name}/main" ||
-        lib.hasPrefix "path:/nix/store/" cfg.sources.${name}) (builtins.attrNames cfg.sources);
-      message = "Only trusted main or immutable local fixtures are allowed";
-    }];
+    assertions = [
+      {
+        assertion = lib.all (
+          name:
+          cfg.sources.${name} == "github:unixteletype/${name}/main"
+          || lib.hasPrefix "path:/nix/store/" cfg.sources.${name}
+        ) (builtins.attrNames cfg.sources);
+        message = "Only trusted main or immutable local fixtures are allowed";
+      }
+    ];
     services.hydra = {
       enable = true;
       listenHost = "127.0.0.1";
@@ -56,7 +67,10 @@ in {
       enable = true;
       queueRunnerAddr = "http://[::1]:${toString hydra.queueRunner.grpc.port}";
       authorizationFile = credential "hydra-builder" "builder";
-      settings = { maxJobs = 1; buildCores = 2; };
+      settings = {
+        maxJobs = 1;
+        buildCores = 2;
+      };
     };
     services.postgresql.settings.listen_addresses = lib.mkDefault "";
     systemd.slices.system-hydra.sliceConfig = {
@@ -74,14 +88,18 @@ in {
       # Only the notifier can read the status-only GitHub credential.
       hydra-notify = lib.mkIf cfg.githubStatus {
         serviceConfig.LoadCredential = [ "authorization:${secret "github"}" ];
-        environment.HYDRA_CONFIG = lib.mkForce (toString (pkgs.writeText "notify.conf" ''
-          ${hydra.extraConfig}
-          <githubstatus>
-            jobs = .*
-            excludeBuildFromContext = 1
-            authorization = file:${credential "hydra-notify" "authorization"}
-          </githubstatus>
-        ''));
+        environment.HYDRA_CONFIG = lib.mkForce (
+          toString (
+            pkgs.writeText "notify.conf" ''
+              ${hydra.extraConfig}
+              <githubstatus>
+                jobs = .*
+                excludeBuildFromContext = 1
+                authorization = file:${credential "hydra-notify" "authorization"}
+              </githubstatus>
+            ''
+          )
+        );
       };
       hydra-projects = {
         description = "Configure trusted Hydra main jobsets";

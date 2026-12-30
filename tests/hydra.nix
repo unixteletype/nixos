@@ -23,34 +23,51 @@ pkgs.testers.runNixOSTest {
     nix.enable = true;
     nix.settings = {
       substituters = [ ];
-      experimental-features = [ "nix-command" "flakes" ];
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
     };
     engineering.hydra = {
       enable = true;
       sources.fixture = "path:${fixture}";
     };
     environment.systemPackages = [ pkgs.jq ];
-    systemd.services = lib.genAttrs [
-      "hydra-builder" "hydra-queue-runner" "hydra-server" "hydra-projects"
-    ] (_: {
-      requires = [ "fixture-secrets.service" ];
-      after = [ "fixture-secrets.service" ];
-    }) // {
-      fixture-secrets = {
-        after = [ "hydra-init.service" ];
-        requires = [ "hydra-init.service" ];
-        serviceConfig = { Type = "oneshot"; RemainAfterExit = true; UMask = "0077"; };
-        path = [ config.nix.package pkgs.openssl ];
-        script = ''
-          mkdir -p /run/secrets
-          openssl rand -hex 32 > /run/secrets/hydra-builder
-          openssl rand -hex 32 > /run/secrets/hydra-password
-          nix-store --generate-binary-cache-key test-cache-1 /run/secrets/hydra-signing /run/public
-          { cat /run/secrets/hydra-password; cat /run/secrets/hydra-password; } |
-            /run/current-system/sw/bin/hydra-create-user engineering --role create-projects --password-prompt
-        '';
+    systemd.services =
+      lib.genAttrs
+        [
+          "hydra-builder"
+          "hydra-queue-runner"
+          "hydra-server"
+          "hydra-projects"
+        ]
+        (_: {
+          requires = [ "fixture-secrets.service" ];
+          after = [ "fixture-secrets.service" ];
+        })
+      // {
+        fixture-secrets = {
+          after = [ "hydra-init.service" ];
+          requires = [ "hydra-init.service" ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            UMask = "0077";
+          };
+          path = [
+            config.nix.package
+            pkgs.openssl
+          ];
+          script = ''
+            mkdir -p /run/secrets
+            openssl rand -hex 32 > /run/secrets/hydra-builder
+            openssl rand -hex 32 > /run/secrets/hydra-password
+            nix-store --generate-binary-cache-key test-cache-1 /run/secrets/hydra-signing /run/public
+            { cat /run/secrets/hydra-password; cat /run/secrets/hydra-password; } |
+              /run/current-system/sw/bin/hydra-create-user engineering --role create-projects --password-prompt
+          '';
+        };
       };
-    };
   };
   testScript = ''
     machine.start()

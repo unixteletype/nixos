@@ -1,23 +1,25 @@
-{ config, lib, ... }:
+{
+  inputs,
+  config,
+  lib,
+  ...
+}:
 let
-  sites = config.flake.lib.websiteRegistry;
-  module = config.flake.modules.nixos.hydra;
+  module = import ../modules/hydra.nix { sites = config.flake.lib.websiteRegistry; };
 in
 {
   imports = [ ../platform/jobs.nix ];
-
-  flake = {
-    modules.nixos.hydra =
-      import ../modules/hydra.nix { inherit sites; };
-
-    nixosModules.hydra = module;
-  };
-
-  perSystem = { pkgs, ... }: {
-    checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-      hydra = import ../tests/hydra.nix {
-        inherit pkgs module;
-      };
+  flake.modules.nixos.hydra = module;
+  perSystem = { pkgs, system, ... }: {
+    checks = {
+      host =
+        if system == "x86_64-linux" then
+          inputs.self.nixosConfigurations.nixos.config.system.build.toplevel
+        else
+          inputs.self.darwinConfigurations.unix-677.system;
+    }
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      hydra-pilot = import ../tests/hydra.nix { inherit pkgs module; };
     };
   };
 }
