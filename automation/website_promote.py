@@ -12,7 +12,7 @@ OWNER = "unixteletype"
 INFRA = OWNER + "/nixos"
 REGISTRY = Path(os.environ.get("WEBSITE_REGISTRY", Path(__file__).resolve().parents[1]/"platform/sites.json"))
 SITES = json.loads(REGISTRY.read_text())
-TARGETS = ("aarch64-darwin", "x86_64-linux")
+TARGETS = ("x86_64-linux",)
 SHA = re.compile(r"[0-9a-f]{40}")
 URL = "https://github.com/" + INFRA + ".git"
 STATE = Path.home() / ".local/state/website-promotion"
@@ -215,21 +215,10 @@ def promote():
                     print("Candidate failed; review PR before retrying",flush=True)
                     return
             publish(rev,target,"pending")
-            if target == TARGETS[0]:
-                result = sp.run(["nix","flake","check","--no-update-lock-file",ref],timeout=1800)
-                if result.returncode == 0:
-                    result = sp.run(["nix","build","--no-update-lock-file","--no-link",
-                                     ref+"#darwinConfigurations.unix-677.system"],timeout=1800)
-            else:
-                # Exact public commit only; no secrets or remote working-tree changes.
-                result = sp.run(["ssh","-oBatchMode=yes","-oConnectTimeout=8",
-                    "-oStrictHostKeyChecking=yes","nixos",
-                    "nix flake check --no-update-lock-file "+ref+
-                    " && nix build --no-update-lock-file --no-link "+ref+
-                    "#nixosConfigurations.nixos.config.system.build.toplevel"],timeout=3600)
-                if result.returncode==255:
-                    print("Linux temporarily unavailable; retry later",flush=True)
-                    return
+            result = sp.run(["nix","flake","check","--no-update-lock-file",ref],timeout=3600)
+            if result.returncode == 0:
+                result = sp.run(["nix","build","--no-update-lock-file","--no-link",
+                                 ref+"#nixosConfigurations.nixos.config.system.build.toplevel"],timeout=3600)
             publish(rev,target,"success" if result.returncode==0 else "failure")
             if result.returncode:
                 return

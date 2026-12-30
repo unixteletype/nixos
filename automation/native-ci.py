@@ -17,14 +17,9 @@ try:
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
 except BlockingIOError:
     sys.exit(0)
-system, host = {
-    ("Darwin", "arm64"): ("aarch64-darwin", "darwinConfigurations.unix-677.system"),
-    ("Linux", "x86_64"): ("x86_64-linux", "nixosConfigurations.nixos.config.system.build.toplevel"),
-}[platform.system(), platform.machine()]
-mac = system == "aarch64-darwin"
-ssh = ["ssh", "-oBatchMode=yes", "-oConnectTimeout=8", "-oStrictHostKeyChecking=yes",
-       "-i", str(Path.home()/".ssh/nixos"), "nixos"]
-# Only owner-reviewed main branches belong here. Private repos arrive over SSH.
+if (platform.system(), platform.machine()) != ("Linux", "x86_64"):
+    sys.exit("CI runs on the Victus only")
+system, host = "x86_64-linux", "nixosConfigurations.nixos.config.system.build.toplevel"
 projects = {"disk-explorer": "private", "nixos": "public"}
 sites = Path(os.environ.get("WEBSITE_REGISTRY", Path(__file__).resolve().parents[1]/"platform/sites.json"))
 projects.update(dict.fromkeys(json.loads(sites.read_text()), "public"))
@@ -59,49 +54,29 @@ def publish(name, rev, target, state):
         "-f", "description=Local Nix checks and build")
     stamp.write_text(value)
 
-def relay(name, repo, rev, private):
-    remote = ".local/state/native-ci/" + name
-    if private and (not (root/name/"sent").exists() or (root/name/"sent").read_text()!=rev):
-        run(*ssh, "umask 077; mkdir -p "+remote+" && git init -q --bare "+remote+"/source.git")
-        run("git", "-C", repo, "push", "-q", "nixos:"+remote+"/source.git",
-            rev+":refs/heads/main", env=dict(os.environ, GIT_SSH_COMMAND=
-            "ssh -oBatchMode=yes -oConnectTimeout=8 -oStrictHostKeyChecking=yes -i ~/.ssh/nixos"))
-        (root/name/"sent").write_text(rev)
-    result = read(*ssh, "cat "+remote+"/status 2>/dev/null || true").split()
-    publish(name, rev, "x86_64-linux", result[1] if len(result)==2 and result[0]==rev else "pending")
-
 def process(name, visibility):
     base = root/name
     base.mkdir(exist_ok=True)
     repo = base/"source.git"
     private = visibility == "private"
-    if mac or not private:
-        run("git", "init", "-q", "--bare", repo)
-        run("git", "-C", repo, "fetch", "-q", "--no-tags",
-            "https://github.com/unixteletype/"+name+".git", "refs/heads/main:refs/heads/main")
-    elif not (repo/"HEAD").exists():
-        return
+    run("git", "init", "-q", "--bare", repo)
+    auth = ["-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential"] if private else []
+    run("git", *auth, "-C", repo, "fetch", "-q", "--no-tags",
+        "https://github.com/unixteletype/"+name+".git", "refs/heads/main:refs/heads/main")
     rev = read("git", "-C", repo, "rev-parse", "--verify", "refs/heads/main^{commit}")
-    if mac:
-        try:
-            relay(name, repo, rev, private)
-        except sp.CalledProcessError:
-            print(name, "Linux relay unavailable", flush=True)
     status = base/"status"
     old = status.read_text().split() if status.exists() else []
     if old in ([rev, "success"], [rev, "failure"]) and (old[1]=="failure" or (base/"result").exists()):
-        if mac:
-            publish(name, rev, system, old[1])
+        publish(name, rev, system, old[1])
         return
     def record(state):
         tmp = base/"status.new"
         tmp.write_text(rev+" "+state+"\n")
         tmp.replace(status)
-        if mac:
-            try:
-                publish(name, rev, system, state)
-            except sp.CalledProcessError:
-                print("Status publication deferred", flush=True)
+        try:
+            publish(name, rev, system, state)
+        except sp.CalledProcessError:
+            print("Status publication deferred", flush=True)
     record("pending")
     ref = "git+"+repo.as_uri()+"?ref=main&rev="+rev
     target = host if name=="nixos" else "packages."+system+".default"

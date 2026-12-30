@@ -31,7 +31,7 @@ def approved(rev):
     states = {}
     for item in github(rev + "/statuses?per_page=100"):
         states.setdefault(item["context"], item)
-    for name in ("native/aarch64-darwin", "native/x86_64-linux"):
+    for name in ("native/x86_64-linux",):
         entry = states.get(name, {})
         if entry.get("state") != "success" or entry["creator"]["login"] != "unixteletype":
             return False
@@ -86,7 +86,7 @@ def main():
     if (STATE / "failed").exists() and (STATE / "failed").read_text().strip() == rev:
         sys.exit("Previous trial failed, holding revision " + rev)
     if not ready(rev, candidate) or not approved(rev):
-        sys.exit("Waiting for clean main and both native results")
+        sys.exit("Waiting for clean main and the native Linux result")
     ref = f"github:{REPO}/{rev}#nixosConfigurations.nixos.config.system.build.toplevel"
     output = sp.check_output(["nix", "build", "--no-update-lock-file", "--no-link",
                               "--print-out-paths", "--option", "accept-flake-config", "false", ref],

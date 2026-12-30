@@ -8,6 +8,7 @@
 
     modules = [
       ../configuration.nix
+      config.flake.modules.nixos.forgejo
       config.flake.modules.nixos.websites
       config.flake.modules.nixos.hydra
       ./interactive.nix
@@ -26,6 +27,11 @@
           directory = "/var/lib/hydra";
           user = "hydra";
           group = "hydra";
+          mode = "0750";
+        } ++ lib.optional config.engineering.forgejo.enable {
+          directory = "/var/lib/forgejo";
+          user = "forgejo";
+          group = "forgejo";
           mode = "0750";
         };
 

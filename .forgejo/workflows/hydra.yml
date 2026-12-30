@@ -1,0 +1,22 @@
+name: Inspect local Hydra jobsets
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+jobs:
+  monitor:
+    runs-on: victus-trusted
+    timeout-minutes: 3
+    steps:
+      - name: Verify Linux jobsets
+        shell: bash
+        run: |
+          set -euo pipefail
+          for project in nixos unixteletype drummemory; do
+            echo "Checking $project"
+            curl -fsS --max-time 20 -H 'Accept: application/json' \
+              "http://127.0.0.1:3005/jobset/$project/main" |
+              jq -e '(.enabled == 1 or .enabled == true) and
+                ((.errormsg // "") == "") and
+                (.lastcheckedtime // 0) > (now - 3600)'
+          done

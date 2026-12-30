@@ -19,7 +19,7 @@ def lock(rev):
     }}
 def status(state="success", login="unixteletype", rev=NEW):
     return {"sha": rev, "statuses": [{"context": "native/"+target, "state": state, "creator": {"login": login}}
-            for target in ("aarch64-darwin", "x86_64-linux")]}
+            for target in ("x86_64-linux",)]}
 
 class Promotion(unittest.TestCase):
     def test_policy_changes_fail_closed(self):
@@ -56,15 +56,20 @@ class Promotion(unittest.TestCase):
 
     def test_artifact_drift(self):
         from unittest.mock import patch
-        with patch("website_promote.read", side_effect=["a","a","b","c"]):
+        with patch("website_promote.read", side_effect=["b","c"]):
             with self.assertRaisesRegex(ValueError, "artifact mismatch"):
                 verify_artifacts(".", {"unixteletype": NEW})
+
+    def test_mac_cannot_authorize_linux(self):
+        mac = status()
+        mac["statuses"][0]["context"] = "native/aarch64-darwin"
+        self.assertFalse(approved(mac, NEW))
 
     def test_exact_trusted_checks(self):
         self.assertTrue(approved(status(), NEW))
         for bad in [status("pending"), status("failure"), status(login="someone"), status(rev=OLD)]:
             self.assertFalse(approved(bad, NEW))
-        self.assertFalse(approved({"sha":NEW,"statuses":status()["statuses"][:1]},NEW))
+        self.assertFalse(approved({"sha":NEW,"statuses":status()["statuses"][:0]},NEW))
         missing = status()
         missing["statuses"][0]["creator"] = None
         self.assertFalse(approved(missing, NEW))
