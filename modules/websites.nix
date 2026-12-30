@@ -100,6 +100,12 @@ let
     };
 in
 {
+  environment.etc."website-releases.json".text = builtins.toJSON (
+    lib.mapAttrs (name: site: {
+      inherit (site) profile;
+      package = packages.${name}.outPath;
+    }) sites
+  );
   system.build.websiteHealth = import ./website-health.nix { inherit pkgs sites; };
   systemd.services = lib.mapAttrs' service sites;
   services.nginx = {

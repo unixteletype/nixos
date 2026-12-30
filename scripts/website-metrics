@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Summarize the privacy-filtered Nginx journal for each website."""
+import json
+import math
+from pathlib import Path
+import subprocess
+import sys
+
+sites = json.loads((Path(__file__).resolve().parents[1] / "platform/sites.json").read_text())
+for name in sites:
+    tag = "web_" + name.replace("-", "_")
+    lines = subprocess.check_output(["journalctl", "-q", "-t", tag, "-o", "cat",
+                                     "--since", sys.argv[1] if len(sys.argv) > 1 else "1 hour ago"],
+                                    text=True)
+    times = []
+    errors = size = 0
+    for line in lines.splitlines():
+        try:
+            status, elapsed, sent = line.split()
+            code, ms, count = int(status), float(elapsed) * 1000, int(sent)
+        except ValueError:
+            continue
+        times.append(ms)
+        errors += code >= 500
+        size += count
+    times.sort()
+    n = len(times)
+    print(json.dumps(dict(site=name, requests=n, bytes=size, errors=errors,
+                          errorRate=errors/n if n else None,
+                          milliseconds={str(p):times[math.ceil(n*p/100)-1] if n else None
+                                        for p in (50,95,99)})))

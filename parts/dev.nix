@@ -36,6 +36,7 @@
       } ''
         mkdir -p automation tests platform
         cp ${../platform/sites.json} platform/sites.json
+        cp ${../automation/deliver.py} automation/deliver.py
         cp ${../automation/website_promote.py} automation/website_promote.py
         cp ${../tests/test_website_promote.py} tests/test_website_promote.py
         python3 -m unittest discover -s tests -p test_website_promote.py

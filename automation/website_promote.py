@@ -32,6 +32,7 @@ def approved(result, revision):
 def automatic(name, current):
     # A pending policy update must never grant broader rights to an old agent.
     return all(registry.get(name, {}).get("profile") == "experimental"
+               and not registry[name].get("hold", False)
                for registry in (SITES, current))
 
 

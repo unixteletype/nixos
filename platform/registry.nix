@@ -16,6 +16,10 @@ let
             "production"
           ];
         };
+        hold = mkOption {
+          type = types.bool;
+          default = false;
+        };
         healthPath = mkOption {
           type = types.strMatching "/[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*";
           default = "/api/health";
