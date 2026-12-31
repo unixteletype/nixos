@@ -1,5 +1,7 @@
 # Run as root during installation. Never put private keys in derivations.
 umask 077
+exec 9>/run/victus-boot.lock
+flock -n 9
 system=$(realpath "$1")
 esp=$2
 keys=/persist/private/secureboot-victus
@@ -55,8 +57,7 @@ printf '%s\n' 'default fortnite.conf' 'timeout 0' 'editor no' 'auto-entries no' 
 
 # The small second ESP cannot fit a second initrd. Save and verify a private
 # backup before overwriting, and restore it if installation fails.
-mountpoint=$tmp/esp
-mkdir "$mountpoint"
+mountpoint=$(mktemp -d /run/victus-esp.XXXXXXXX)
 mount -o umask=077,nodev,noexec,nosuid /dev/disk/by-partuuid/1cf84ff6-2c08-4a23-8e8b-1424c502218c "$mountpoint"
 rollback=no
 cleanup() {
@@ -67,7 +68,8 @@ cleanup() {
       rm -f "$mountpoint/loader/entries/fortnite.conf"
     fi
   fi
-  umount "$mountpoint" && rm -rf "$tmp"
+  umount "$mountpoint" && rmdir "$mountpoint"
+  rm -rf "$tmp"
 }
 trap cleanup EXIT
 dest=$mountpoint/EFI/Fortnite
@@ -82,7 +84,9 @@ if [[ ${3:-} == check ]]; then
   python3 -I "$POLICY" "$PCRLOCK" "$tmp" check
   exit 0
 fi
-backup=$(mktemp -d "$state/backup.XXXXXXXX")
+backup=$state/previous
+mkdir -p "$backup"
+rm -rf "$backup/Fortnite" "$backup/loader"
 cp -r "$dest" "$mountpoint/loader" "$backup/"
 diff -qr "$dest" "$backup/Fortnite"
 diff -qr "$mountpoint/loader" "$backup/loader"

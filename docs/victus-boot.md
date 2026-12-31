@@ -1,0 +1,27 @@
+# Victus boot and recovery
+
+Build the parent nixos configuration. The default Victus entry loads a locally
+signed UKI. F9 → Fortnite CachyOS EAC uses the separate vendor-signed loader
+and kernel. The gaming partition has room for only one initrd. Keep power
+connected during updates. The installer backs up its files under
+/persist/private/victus-policy/previous before writing them.
+
+The host must retain its existing Secure Boot database, private signing keys,
+initrd SSH identity and trusted firmware measurements. Under the root-only
+victus-policy directory, regular.json and gaming.json contain systemd-pcrlock
+CEL records from known-good boots. Each matching .4, .7, .9 and .12 file
+contains the hex SHA256 PCR reading. CachyOS.pem authenticates the vendor
+images. Never commit these files or the Mac's ~/.victus-unlock directory.
+
+During installation both image chains are checked before TPM enrollment.
+The installer keeps two managed policies per profile and leaves the original
+passphrase and TPM slots alone. Routine kernel changes use the same firmware
+trust anchors. Firmware updates, certificate changes or new measurement
+formats may require fresh trusted measurements. Never automatically trust
+an unexpected boot. Check Secure Boot, signatures and logs before refreshing
+baselines. Keep a passphrase and signed recovery generation available.
+
+If boot waits for LUKS, connect Ethernet and run `victus-unlock unlock` on
+the enrolled Mac. Touch ID releases the sealed secret after pinned SSH
+connects to the initrd. The console passphrase works independently.
+Automatic unlock and console login grant physical access to the desktop.
