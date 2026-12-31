@@ -10,6 +10,9 @@
 
   environment.systemPackages = [
     pkgs.nh
+    (pkgs.writeShellScriptBin "victus-unlock" ''
+      exec /usr/bin/xcrun swift ${./packages/VictusUnlock.swift} "$@"
+    '')
     (import ./packages/codex.nix { inherit pkgs; })
   ];
   environment.variables.NH_DARWIN_FLAKE = "/Users/unix/nixos";
