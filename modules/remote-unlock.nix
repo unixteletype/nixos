@@ -19,6 +19,8 @@ let
   '';
 in {
   boot.initrd = {
+    systemd.tpm2.enable = true;
+    luks.devices.cryptroot.crypttabExtraOpts = [ "tpm2-device=auto" ];
     kernelModules = [ "r8169" ];
     systemd = {
       storePaths = [ unlock reply ];

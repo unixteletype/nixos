@@ -7,9 +7,9 @@
 
   nixpkgs.overlays = [ inputs.cachyos.overlays.pinned ];
 
-  # The loader is shared. Only the gaming entry uses the signed kernel.
-  cachyos-eac.enableBootloader = true;
   specialisation.fortnite.configuration = {
+    imports = [ ../modules/epic.nix ];
+    cachyos-eac.enableBootloader = true;
     musnix.kernel.realtime = lib.mkForce false;
     # The binary kernel archive lacks the sources for cpupower.
     powerManagement.cpuFreqGovernor = lib.mkForce null;

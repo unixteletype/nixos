@@ -1,9 +1,7 @@
 { inputs, config, ... }:
 
 {
-  flake.nixosConfigurations.nixos-fortnite = config.flake.nixosConfigurations.nixos.extendModules {
-    modules = [ ./fortnite.nix ];
-  };
+  flake.nixosConfigurations.nixos-fortnite = config.flake.nixosConfigurations.nixos;
 
   flake.nixosConfigurations.nixos = inputs.nixpkgs.lib.nixosSystem {
     system = "x86_64-linux";
@@ -12,6 +10,7 @@
 
     modules = [
       ../configuration.nix
+      ./fortnite.nix
       config.flake.modules.nixos.forgejo
       config.flake.modules.nixos.websites
       config.flake.modules.nixos.hydra
