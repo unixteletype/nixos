@@ -14,8 +14,9 @@ contains the hex SHA256 PCR reading. CachyOS.pem authenticates the vendor
 images. Never commit these files or the Mac's ~/.victus-unlock directory.
 
 During installation both image chains are checked before TPM enrollment.
-The installer keeps two managed policies per profile and leaves the original
-passphrase and TPM slots alone. Routine kernel changes use the same firmware
+The installer preserves the running policy and the newest staged policy.
+It uses up to three managed slots per profile when these differ. The original
+passphrase and recovery TPM slots stay intact. Routine kernel changes use the same firmware
 trust anchors. Firmware updates, certificate changes or new measurement
 formats may require fresh trusted measurements. Never automatically trust
 an unexpected boot. Check Secure Boot, signatures and logs before refreshing
