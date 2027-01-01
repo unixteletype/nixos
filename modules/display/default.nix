@@ -1,5 +1,11 @@
 { pkgs, ... }:
 let
+  python = pkgs.python3.withPackages (p: [ p.pillow ]);
+  gallery = pkgs.runCommand "victus-landscapes" { } ''
+    mkdir -p "$out"
+    ${python}/bin/python ${./landscapes.py} "$out"
+  '';
+  cursorPath = "${pkgs.kdePackages.breeze}/share/icons:/run/current-system/sw/share/icons";
   lid = pkgs.writeShellScript "victus-lid" (builtins.readFile ./lid.sh);
   server = pkgs.writeShellScript "victus-xserver" (builtins.readFile ./server.sh);
   client = pkgs.writeShellScript "victus-session" (builtins.readFile ./client.sh);
@@ -21,7 +27,11 @@ in
     description = "Manage Victus HDMI and laptop lid";
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
-    path = [ pkgs.xrandr ];
+    path = with pkgs; [ xrandr xprop xsetroot xrdb feh ];
+    environment = {
+      XCURSOR_PATH = cursorPath;
+      VICTUS_GALLERY = gallery;
+    };
     serviceConfig = {
       ExecStart = "${pkgs.python3}/bin/python3 ${./display.py}";
       Restart = "on-failure";
@@ -32,6 +42,7 @@ in
   environment.etc."victus/layout.conf".source = ./layout.conf;
   environment.loginShellInit = ''
     if [ -z "$DISPLAY" ] && [ "$(tty)" = /dev/tty1 ] && [ "$(id -un)" = unix ]; then
+      export XCURSOR_PATH=${cursorPath}
       export XSERVERRC=${server} XINITRC=${client}
       exec startx
     fi

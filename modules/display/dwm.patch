@@ -1,0 +1,14 @@
+--- a/dwm.c
++++ b/dwm.c
+@@ -1219,0 +1220,2 @@
++
++#include "tv-bar.h"
+@@ -1229,0 +1232,2 @@
++	else if (ev->window == root && ev->atom == XInternAtom(dpy, "_VICTUS_TV", False))
++		setbarfont();
+@@ -1562,4 +1566 @@
+-	if (!drw_fontset_create(drw, fonts, LENGTH(fonts)))
+-		die("no fonts could be loaded.");
+-	lrpad = drw->fonts->h;
+-	bh = drw->fonts->h + 2;
++	setbarfont();
