@@ -39,3 +39,12 @@ Check the seat session with `loginctl list-sessions` and
 `loginctl show-session ID -p Type -p Desktop`. On Plasma use
 `kscreen-doctor -o` to verify the active HDMI mode. If the gaming desktop
 fails, reboot into the default signed Victus entry for regular dwm.
+
+### Fortnite TV preset
+
+In Plasma, `fortnite-tv.service` checks for the closed lid and matching LG
+at login, lid close and HDMI reconnect. It requests 3840×2160 at 119.88 Hz,
+HDR, wide gamut, 200 nit SDR brightness and 250% scaling. KWin manages
+the open-lid layout. Manual adjustments last until the next dock event.
+If the TV loses signal, reopen the lid, run
+`systemctl --user stop fortnite-tv` and select a safe mode in Display Settings.

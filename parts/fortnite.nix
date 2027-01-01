@@ -8,7 +8,10 @@
   nixpkgs.overlays = [ inputs.cachyos.overlays.pinned ];
 
   specialisation.fortnite.configuration = {
-    imports = [ ../modules/epic.nix ];
+    imports = [
+      ../modules/epic.nix
+      ../modules/display/fortnite-tv.nix
+    ];
     services.desktopManager.plasma6.enable = true;
     services.displayManager = {
       plasma-login-manager.enable = true;
