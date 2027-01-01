@@ -32,6 +32,7 @@
         .nodes.bubblewrap-src.original.ref;
   });
 in {
+  programs.firefox.enable = true;
   environment.systemPackages = with pkgs; [
     vim
     wget

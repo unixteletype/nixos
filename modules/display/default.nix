@@ -71,7 +71,7 @@ in
     };
   };
 
-  environment.etc."victus/layout.conf".source = lib.mkIf (!plasma) ./layout.conf;
+  environment.etc."victus/layout.conf" = lib.mkIf (!plasma) { source = ./layout.conf; };
   environment.loginShellInit = lib.mkIf (!plasma) ''
     if [ -z "$DISPLAY" ] && [ "$(tty)" = /dev/tty1 ] && [ "$(id -un)" = unix ]; then
       export XCURSOR_PATH=${cursorPath}

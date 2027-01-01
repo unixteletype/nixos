@@ -2,7 +2,7 @@
 {
   imports = [ ./display ];
 
-  config = lib.mkMerge [ { programs.firefox.enable = true; } (lib.mkIf (!config.services.desktopManager.plasma6.enable) {
+  config = lib.mkIf (!config.services.desktopManager.plasma6.enable) {
     services.xserver.enable = true;
 
     services.xserver.displayManager.startx = {
@@ -34,5 +34,5 @@
       playerctl
     ];
 
-  }) ];
+  };
 }
