@@ -69,6 +69,27 @@ def tokens(disk):
     return json.loads(raw)["tokens"]
 
 
+def running_policy(policy, bank=Path("/sys/class/tpm/tpm0/pcr-sha256")):
+    # Read every register before deciding. Missing measurements must stop rotation.
+    matches = []
+    for entry in policy.split("+"):
+        index, digest = entry.split(":sha256=")
+        check(index in {"4", "7", "9", "12"}, "unexpected PCR")
+        current = (bank / index).read_text().strip().lower()
+        check(len(bytes.fromhex(current)) == 32, "invalid live PCR")
+        matches.append(current == digest)
+    return all(matches)
+
+
+def rotation_candidate(history):
+    # Keep the latest image for rollback and the running image for further
+    # unattended enrollments. This can temporarily require a third slot.
+    for saved in history[:-1]:
+        if not running_policy(saved["policy"]):
+            return saved
+    return None
+
+
 def enroll(profile, policy, disk=DISK, state=STATE):
     marker = state / (profile + ".managed")
     before = tokens(disk)
@@ -84,8 +105,10 @@ def enroll(profile, policy, disk=DISK, state=STATE):
             return
         # Only rotate a slot this installer created. Never select all TPM slots.
         check(int(saved["slot"]) >= 3, "reserved recovery slot")
-    if len(history) == 2:
-        args.append("--wipe-slot=" + history.pop(0)["slot"])
+    candidate = rotation_candidate(history)
+    if candidate:
+        args.append("--wipe-slot=" + candidate["slot"])
+        history.remove(candidate)
     subprocess.run(args + [disk], check=True, timeout=90)
     after = tokens(disk)
     added = [(i, t) for i, t in after.items() if before.get(i) != t and t["type"] == "systemd-tpm2"]
