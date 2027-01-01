@@ -25,7 +25,8 @@
   imports = [ ./display ];
 
   environment.systemPackages = with pkgs; [
-    st
+    (pkgs.callPackage ./display/terminal.nix { })
+    papirus-icon-theme
     dmenu
     surf
     brightnessctl

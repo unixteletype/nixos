@@ -1,6 +1,7 @@
 """Manage the Victus Xorg session on lid, cable and HDMI mode changes."""
 import os
 from pathlib import Path
+import signal
 import subprocess
 import time
 
@@ -54,14 +55,25 @@ def apply(panel, hdmi, rates, closed):
     return True
 
 
-def appearance(tv):
+def appearance(tv, settings=None):
     # The Breeze Light 72 preset has a 96x96 image on Victus.
     dpi, theme, size = (240, "Breeze_Light", 72) if tv else (96, "default", 24)
+    config = Path(os.environ["XDG_RUNTIME_DIR"]) / "victus-xsettings"
+    config.write_text(
+        f'Gtk/CursorThemeName "{theme}"\nGtk/CursorThemeSize {size}\n'
+        f'Xft/DPI {dpi * 1024}\nGtk/FontName "Noto Sans 10"\n'
+        'Net/ThemeName "Adwaita-dark"\nNet/IconThemeName "Papirus-Dark"\n'
+    )
+    if settings is None or settings.poll() is not None:
+        settings = subprocess.Popen(["xsettingsd", "-c", config])
+    else:
+        settings.send_signal(signal.SIGHUP)
     resources = f"Xft.dpi: {dpi}\nXcursor.theme: {theme}\nXcursor.size: {size}\n"
     subprocess.run(["xrdb", "-nocpp", "-merge"], input=resources, text=True, check=True)
     subprocess.run(["xprop", "-root", "-f", "_VICTUS_TV", "8s",
                     "-set", "_VICTUS_TV", "1" if tv else "0"], check=True)
     subprocess.run(["xsetroot", "-cursor_name", "left_ptr"], check=True)
+    return settings
 
 
 def wallpaper(images, slot):
@@ -76,14 +88,14 @@ def watch():
             break
         time.sleep(.2)
     images = sorted(Path(os.environ["VICTUS_GALLERY"]).glob("*.jpg"))
-    last = previous_slot = None
+    settings = last = previous_slot = None
     while True:
         report = subprocess.check_output(["xrandr", "--current"], text=True)
         panel, hdmi, rates = outputs(report)
         closed = any("closed" in path.read_text() for path in Path("/proc/acpi/button/lid").glob("*/state"))
         state = panel, hdmi, rates, closed
         if panel and state != last and apply(*state):
-            appearance(bool(hdmi and rates and closed))
+            settings = appearance(bool(hdmi and rates and closed), settings)
             last = state
             previous_slot = None
         slot = int(time.time() // 900)

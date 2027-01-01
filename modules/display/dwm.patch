@@ -12,3 +12,6 @@
 -	lrpad = drw->fonts->h;
 -	bh = drw->fonts->h + 2;
 +	setbarfont();
+@@ -1834 +1835 @@
+-		XDefineCursor(dpy, m->barwin, cursor[CurNormal]->cursor);
++		XUndefineCursor(dpy, m->barwin);
