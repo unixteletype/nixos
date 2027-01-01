@@ -23,11 +23,22 @@ in
     };
   };
 
+  systemd.user.services.victus-compositor = {
+    description = "Composite transparent terminal backgrounds";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.picom}/bin/picom --config ${./picom.conf}";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+  };
+
   systemd.user.services.victus-display = {
     description = "Manage Victus HDMI and laptop lid";
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
-    path = with pkgs; [ xrandr xprop xsetroot xrdb feh ];
+    path = with pkgs; [ xrandr xprop xsetroot xrdb feh xsettingsd ];
     environment = {
       XCURSOR_PATH = cursorPath;
       VICTUS_GALLERY = gallery;
