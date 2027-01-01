@@ -9,9 +9,11 @@
 
   services.xserver.windowManager.dwm = {
     enable = true;
-    package = pkgs.dwm.override {
+    package = (pkgs.dwm.override {
       conf = builtins.readFile ./dwm-config.h;
-    };
+    }).overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [ ./display/dwm.patch ];
+    });
   };
 
   services.getty = {

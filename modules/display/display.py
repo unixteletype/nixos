@@ -1,4 +1,5 @@
 """Manage the Victus Xorg session on lid, cable and HDMI mode changes."""
+import os
 from pathlib import Path
 import subprocess
 import time
@@ -53,15 +54,36 @@ def apply(panel, hdmi, rates, closed):
     return True
 
 
+def appearance(tv):
+    # The Breeze Light 72 preset has a 96x96 image on Victus.
+    dpi, theme, size = (240, "Breeze_Light", 72) if tv else (96, "default", 24)
+    resources = f"Xft.dpi: {dpi}\nXcursor.theme: {theme}\nXcursor.size: {size}\n"
+    subprocess.run(["xrdb", "-nocpp", "-merge"], input=resources, text=True, check=True)
+    subprocess.run(["xprop", "-root", "-f", "_VICTUS_TV", "8s",
+                    "-set", "_VICTUS_TV", "1" if tv else "0"], check=True)
+    subprocess.run(["xsetroot", "-cursor_name", "left_ptr"], check=True)
+
+
+def wallpaper(images, slot):
+    subprocess.run(["feh", "--no-fehbg", "--bg-fill", images[slot % len(images)]], check=True)
+
+
 def watch():
-    last = None
+    images = sorted(Path(os.environ["VICTUS_GALLERY"]).glob("*.jpg"))
+    last = previous_slot = None
     while True:
         report = subprocess.check_output(["xrandr", "--current"], text=True)
         panel, hdmi, rates = outputs(report)
         closed = any("closed" in path.read_text() for path in Path("/proc/acpi/button/lid").glob("*/state"))
         state = panel, hdmi, rates, closed
         if panel and state != last and apply(*state):
+            appearance(bool(hdmi and rates and closed))
             last = state
+            previous_slot = None
+        slot = int(time.time() // 900)
+        if slot != previous_slot:
+            wallpaper(images, slot)
+            previous_slot = slot
         time.sleep(2)
 
 
