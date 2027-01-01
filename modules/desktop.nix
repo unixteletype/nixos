@@ -13,6 +13,7 @@
       conf = builtins.readFile ./dwm-config.h;
     }).overrideAttrs (old: {
       patches = (old.patches or [ ]) ++ [ ./display/dwm.patch ];
+      postPatch = (old.postPatch or "") + "\ncp ${./display/tv-bar.h} tv-bar.h\n";
     });
   };
 

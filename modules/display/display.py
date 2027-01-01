@@ -69,6 +69,12 @@ def wallpaper(images, slot):
 
 
 def watch():
+    # dwm installs its own root pointer at startup. Apply our theme afterwards.
+    for _ in range(50):
+        wm = subprocess.check_output(["xprop", "-root", "_NET_SUPPORTING_WM_CHECK"], text=True)
+        if "0x" in wm:
+            break
+        time.sleep(.2)
     images = sorted(Path(os.environ["VICTUS_GALLERY"]).glob("*.jpg"))
     last = previous_slot = None
     while True:

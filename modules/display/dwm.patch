@@ -1,65 +1,14 @@
 --- a/dwm.c
 +++ b/dwm.c
-@@ -1216,6 +1216,41 @@
- 	attach(c);
- 	focus(c);
- 	arrange(c->mon);
-+}
+@@ -1219,0 +1220,2 @@
 +
-+/* The display service sets this property on lid and HDMI transitions. */
-+static void
-+setbarfont(void)
-+{
-+	Atom type;
-+	int format;
-+	unsigned long count, remaining;
-+	unsigned char *value = NULL;
-+	const char *tvfonts[] = { "monospace:pixelsize=44.44" };
-+	Fnt *old = drw->fonts;
-+	Monitor *m;
-+	int tv = 0;
-+
-+	if (XGetWindowProperty(dpy, root, XInternAtom(dpy, "_VICTUS_TV", False),
-+	    0, 1, False, XA_STRING, &type, &format, &count, &remaining, &value) == Success
-+	    && format == 8 && count && value[0] == '1')
-+		tv = 1;
-+	if (value)
-+		XFree(value);
-+	if (!drw_fontset_create(drw, tv ? tvfonts : fonts, tv ? LENGTH(tvfonts) : LENGTH(fonts)))
-+		die("no fonts could be loaded.");
-+	lrpad = drw->fonts->h;
-+	bh = tv ? 55 : drw->fonts->h + 2;
-+	if (!old)
-+		return;
-+	drw_fontset_free(old);
-+	drw_resize(drw, sw, bh);
-+	for (m = mons; m; m = m->next) {
-+		updatebarpos(m);
-+		XMoveResizeWindow(dpy, m->barwin, m->wx, m->by, m->ww, bh);
-+	}
-+	arrange(NULL);
-+	drawbars();
- }
- 
- void
-@@ -1227,6 +1262,8 @@
- 
- 	if ((ev->window == root) && (ev->atom == XA_WM_NAME))
- 		updatestatus();
++#include "tv-bar.h"
+@@ -1229,0 +1232,2 @@
 +	else if (ev->window == root && ev->atom == XInternAtom(dpy, "_VICTUS_TV", False))
 +		setbarfont();
- 	else if (ev->state == PropertyDelete)
- 		return; /* ignore */
- 	else if ((c = wintoclient(ev->window))) {
-@@ -1559,10 +1596,7 @@
- 	sh = DisplayHeight(dpy, screen);
- 	root = RootWindow(dpy, screen);
- 	drw = drw_create(dpy, screen, root, sw, sh);
+@@ -1562,4 +1566 @@
 -	if (!drw_fontset_create(drw, fonts, LENGTH(fonts)))
 -		die("no fonts could be loaded.");
 -	lrpad = drw->fonts->h;
 -	bh = drw->fonts->h + 2;
 +	setbarfont();
- 	updategeom();
- 	/* init atoms */
- 	utf8string = XInternAtom(dpy, "UTF8_STRING", False);
