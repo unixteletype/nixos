@@ -26,3 +26,16 @@ If boot waits for LUKS, connect Ethernet and run `victus-unlock unlock` on
 the enrolled Mac. Touch ID releases the sealed secret after pinned SSH
 connects to the initrd. The console passphrase works independently.
 Automatic unlock and console login grant physical access to the desktop.
+
+## Desktop sessions
+
+Regular Victus starts dwm on Xorg from tty1. The Fortnite firmware entry
+starts Plasma Wayland through Plasma Login Manager with XWayland for games.
+Both log in as unix. KWin owns display modes and compositing on the gaming
+profile. Use Plasma Display Configuration there, not xrandr. The lid inhibitor
+and the 15-minute landscape gallery are shared across the two profiles.
+
+Check the seat session with `loginctl list-sessions` and
+`loginctl show-session ID -p Type -p Desktop`. On Plasma use
+`kscreen-doctor -o` to verify the active HDMI mode. If the gaming desktop
+fails, reboot into the default signed Victus entry for regular dwm.

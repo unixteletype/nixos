@@ -21,10 +21,4 @@ in
       categories = [ "Game" ];
     })
   ];
-  systemd.user.services.epic-auth-agent = {
-    description = "Desktop authentication agent for Epic installation";
-    wantedBy = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    serviceConfig.ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
-  };
 }
