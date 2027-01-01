@@ -8,19 +8,7 @@
   nixpkgs.overlays = [ inputs.cachyos.overlays.pinned ];
 
   specialisation.fortnite.configuration = {
-    imports = [
-      ../modules/epic.nix
-      ../modules/display/fortnite-tv.nix
-    ];
-    services.desktopManager.plasma6.enable = true;
-    services.displayManager = {
-      plasma-login-manager.enable = true;
-      defaultSession = "plasma";
-      autoLogin = {
-        enable = true;
-        user = "unix";
-      };
-    };
+    imports = [ ../modules/epic.nix ];
 
     cachyos-eac.enableBootloader = true;
     musnix.kernel.realtime = lib.mkForce false;
