@@ -19,7 +19,9 @@ def outputs(report):
                 hdmi = current
                 rates = ()
         elif hdmi and current == hdmi and fields[0] == "3840x2160":
-            rates = tuple(float(f.rstrip("*+")) for f in fields[1:])
+            # RandR may separate the preferred marker from the refresh rate.
+            values = (field.rstrip("*+") for field in fields[1:])
+            rates = tuple(float(value) for value in values if value)
     return panel, hdmi, rates
 
 
