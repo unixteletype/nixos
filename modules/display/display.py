@@ -52,20 +52,11 @@ def apply(panel, hdmi, rates, closed):
 
 
 def watch():
-    last = inhibitor = None
+    last = None
     while True:
         report = subprocess.check_output(["xrandr", "--current"], text=True)
         panel, hdmi, rates = outputs(report)
         closed = any("closed" in path.read_text() for path in Path("/proc/acpi/button/lid").glob("*/state"))
-        # logind does not always see a display on the secondary GPU as docked.
-        if hdmi and (inhibitor is None or inhibitor.poll() is not None):
-            inhibitor = subprocess.Popen([
-                "systemd-inhibit", "--what=handle-lid-switch", "--mode=block",
-                "--why=HDMI display connected", "cat"
-            ], stdin=subprocess.PIPE)
-        if not hdmi and inhibitor:
-            inhibitor.communicate()
-            inhibitor = None
         state = panel, hdmi, rates, closed
         if panel and state != last and apply(*state):
             last = state
