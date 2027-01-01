@@ -12,6 +12,8 @@ let
   client = pkgs.writeShellScript "victus-session" (builtins.readFile ./client.sh);
 in
 {
+  imports = [ ./plasma.nix ];
+
   systemd.services.victus-lid = {
     description = "Keep Victus awake while HDMI is connected";
     wantedBy = [ "multi-user.target" ];

@@ -1,4 +1,6 @@
 { ... }: {
+  services.desktopManager.plasma6.enable = true;
+
   imports = [
     ./modules/web-hosting.nix
     ./modules/personal-services.nix
