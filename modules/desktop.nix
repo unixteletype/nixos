@@ -25,14 +25,6 @@
       autologinOnce = true;
     };
 
-    environment.systemPackages = with pkgs; [
-      (pkgs.callPackage ./display/terminal.nix { })
-      papirus-icon-theme
-      dmenu
-      surf
-      brightnessctl
-      playerctl
-    ];
-
+    environment.systemPackages = [ pkgs.dmenu pkgs.surf ];
   };
 }

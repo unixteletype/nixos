@@ -34,6 +34,10 @@
 in {
   programs.firefox.enable = true;
   environment.systemPackages = with pkgs; [
+    (pkgs.callPackage ./display/terminal.nix { })
+    papirus-icon-theme
+    brightnessctl
+    playerctl
     vim
     wget
     git
