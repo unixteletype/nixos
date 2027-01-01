@@ -1,5 +1,6 @@
-{ pkgs, ... }:
+{ config, lib, pkgs, ... }:
 let
+  plasma = config.services.desktopManager.plasma6.enable;
   python = pkgs.python3.withPackages (p: [ p.pillow ]);
   gallery = pkgs.runCommand "victus-landscapes" { } ''
     mkdir -p "$out"
@@ -23,7 +24,27 @@ in
     };
   };
 
-  systemd.user.services.victus-compositor = {
+  systemd.user.services.victus-gallery = lib.mkIf plasma {
+    description = "Rotate the Victus gallery on Plasma";
+    wantedBy = [ "plasma-workspace.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [ "plasma-plasmashell.service" ];
+    path = [ pkgs.kdePackages.plasma-workspace pkgs.coreutils ];
+    script = ''
+      images=(${gallery}/*.jpg)
+      while true; do
+        slot=$(( $(date +%s) / 900 % ''${#images[@]} ))
+        plasma-apply-wallpaperimage "''${images[$slot]}"
+        sleep 900
+      done
+    '';
+    serviceConfig = {
+      Restart = "on-failure";
+      RestartSec = 10;
+    };
+  };
+
+  systemd.user.services.victus-compositor = lib.mkIf (!plasma) {
     description = "Composite transparent terminal backgrounds";
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
@@ -34,7 +55,7 @@ in
     };
   };
 
-  systemd.user.services.victus-display = {
+  systemd.user.services.victus-display = lib.mkIf (!plasma) {
     description = "Manage Victus HDMI and laptop lid";
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
@@ -50,8 +71,8 @@ in
     };
   };
 
-  environment.etc."victus/layout.conf".source = ./layout.conf;
-  environment.loginShellInit = ''
+  environment.etc."victus/layout.conf".source = lib.mkIf (!plasma) ./layout.conf;
+  environment.loginShellInit = lib.mkIf (!plasma) ''
     if [ -z "$DISPLAY" ] && [ "$(tty)" = /dev/tty1 ] && [ "$(id -un)" = unix ]; then
       export XCURSOR_PATH=${cursorPath}
       export XSERVERRC=${server} XINITRC=${client}
